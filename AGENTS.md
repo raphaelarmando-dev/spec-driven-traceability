@@ -1,0 +1,62 @@
+# AGENTS.md
+
+Instructions for AI coding agents (and humans) working on this repository.
+
+## Project
+
+**spec-driven-traceability** (internal codename: *Noisy Boy*) is a local desktop tool for spec-driven development. It reads requirements and tasks written in Markdown inside a git repository, builds a traceability graph (requirement → task → code → test) and warns when code changed after its spec (drift).
+
+- Status: pre-alpha, not scaffolded yet (milestone M0).
+- Source of truth: Markdown files in git. No database; the index lives in memory.
+- A future integration with an agent orchestrator will use a JSON contract. Keep that door open, but do not build it yet.
+
+## Tech stack
+
+- Backend: Java 25 (Temurin), Spring Boot, Maven Wrapper. CommonMark, YAML front matter, JGit.
+- Frontend: React, TypeScript, Vite, React Flow.
+- Tests: JUnit and AssertJ; Vitest and Testing Library; Playwright for end-to-end tests (later).
+- Tool versions are pinned in `mise.toml` (added in M0).
+- Distribution: executable jar and a Windows app image built with `jpackage`. The UI opens in a browser window in app mode.
+
+## Repository layout
+
+Planned. Update this section whenever the layout changes.
+
+```
+specs/              requirements and tasks (see specs/README.md)
+backend/            Spring Boot application (M0)
+frontend/           React application (M0)
+.githooks/          local git hooks (M0)
+.github/workflows/  CI and release pipelines (M0)
+```
+
+## Commands
+
+Not available yet. Build, test and run commands are added in M0.
+
+## How work is done (spec-driven)
+
+1. Every change starts from a task in `specs/`. If there is no task for it, write or update the spec first.
+2. One branch per task: `type/task-id-short-description`.
+3. Code and tests reference the IDs of their task and requirement, as defined in `specs/README.md`.
+4. Tests are written together with the feature. A commit only happens with the test suite passing.
+5. When the work is done, update the task status in its front matter.
+
+## Git conventions
+
+- Conventional Commits in English, with a `Refs: <task-id>` footer.
+- No direct commits to `main`. Each slice is squash-merged into `main`. No pull requests (single maintainer).
+- No `Co-Authored-By` trailers.
+- SemVer tags: `vMAJOR.MINOR.PATCH`.
+- LF line endings, enforced by `.gitattributes`.
+
+## Code style
+
+- Short `//` comments that name the thing or briefly explain it. Portuguese or English.
+- No decorative comments, humor or emoji. Do not restate what the code already says.
+
+## Boundaries
+
+- Never commit secrets, keys, tokens or personal email addresses.
+- Ask the maintainer before: adding a dependency, changing the folder structure or an architecture decision, creating or changing CI workflows, and any action on the remote repository or on git history.
+- Never delete or weaken a test to make the suite pass.
