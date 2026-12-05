@@ -66,4 +66,25 @@ Body sections:
 1. A requirement is written as `draft` and becomes `approved` after review.
 2. Tasks are created from an approved requirement and list the criteria they cover.
 3. A task becomes `doing` when its branch is created and `done` when it is merged into `main`.
-4. A requirement becomes `implemented` when every acceptance criterion is covered by a `done` task with passing tests.
+4. An acceptance criterion is covered when every task that lists it in `covers` is `done` and its tests pass. Several tasks may share a criterion when each one delivers part of it.
+5. A requirement becomes `implemented` when all of its acceptance criteria are covered.
+
+## Traceability links
+
+How each edge of the graph `requirement → task → code → test` is recorded:
+
+| Link | Where it is recorded |
+|---|---|
+| Task → requirement | `implements` and `covers` in the task front matter |
+| Task → task | `depends_on` in the task front matter |
+| Task → code | The branch name (`type/task-001-...`) and the `Refs: TASK-001` footer of the squash commit on `main`. The files changed by that commit belong to the task. |
+| Test → acceptance criterion | A marker with the criterion ID in the test itself (see below) |
+
+Test markers, so a test can be traced to the criterion it proves:
+
+- Java (JUnit): `@Tag("REQ-001/AC-2")` on the test method or class.
+- TypeScript (Vitest): the criterion ID in brackets in the test name, for example `it("[REQ-001/AC-1] renders the tool name", ...)`.
+
+Both follow the same pattern (`REQ-\d+/AC-\d+`), so one search finds them in any language.
+
+Drift: when a file linked to a task changes after the last change to that task's spec, the tool will flag it for review.
