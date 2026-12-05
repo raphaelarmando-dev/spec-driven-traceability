@@ -32,7 +32,15 @@ frontend/           React application (M0)
 
 ## Commands
 
-Not available yet. Build, test and run commands are added in M0.
+Run from the `backend/` folder (on Windows, use `mvnw.cmd` instead of `./mvnw`):
+
+| Command | What it does |
+|---|---|
+| `./mvnw verify` | Compile, run all tests and build the jar |
+| `./mvnw test` | Run the tests only |
+| `./mvnw spring-boot:run` | Start the application |
+
+Frontend commands are added in M0.
 
 ## How work is done (spec-driven)
 
