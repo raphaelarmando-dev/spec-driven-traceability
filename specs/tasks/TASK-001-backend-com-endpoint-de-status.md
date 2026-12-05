@@ -1,7 +1,7 @@
 ---
 id: TASK-001
 title: Backend Spring Boot com endpoint de status
-status: todo
+status: doing
 implements: [REQ-001]
 covers: [REQ-001/AC-1, REQ-001/AC-2]
 depends_on: []

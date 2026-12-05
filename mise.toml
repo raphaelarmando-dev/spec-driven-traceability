@@ -1,0 +1,4 @@
+# Versões das ferramentas do projeto (instalar com: mise install)
+[tools]
+java = "temurin-25"
+node = "26"
