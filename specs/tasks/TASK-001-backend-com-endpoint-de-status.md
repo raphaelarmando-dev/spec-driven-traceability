@@ -1,7 +1,7 @@
 ---
 id: TASK-001
 title: Backend Spring Boot com endpoint de status
-status: doing
+status: done
 implements: [REQ-001]
 covers: [REQ-001/AC-1, REQ-001/AC-2]
 depends_on: []
@@ -26,6 +26,6 @@ Ter o backend criado, compilando com o Maven Wrapper e respondendo a um endpoint
 
 ## Definição de pronto
 
-- [ ] `./mvnw verify` passa em `backend/`.
-- [ ] Testes marcados com os critérios que cobrem.
-- [ ] Merge na `main` com `Refs: TASK-001`.
+- [x] `./mvnw verify` passa em `backend/`.
+- [x] Testes marcados com os critérios que cobrem.
+- [x] Merge na `main` com `Refs: TASK-001`.
