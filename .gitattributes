@@ -1,0 +1,13 @@
+# Final de linha LF no repositório
+* text=auto eol=lf
+
+# Scripts do Windows precisam de CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Arquivos binários
+*.png binary
+*.jpg binary
+*.ico binary
+*.jar binary
+*.zip binary
