@@ -36,9 +36,11 @@ Run from the `backend/` folder (on Windows, use `mvnw.cmd` instead of `./mvnw`):
 
 | Command | What it does |
 |---|---|
-| `./mvnw verify` | Compile, run all tests and build the jar |
+| `./mvnw verify` | Build the frontend, compile, run all tests (backend and frontend) and build the jar |
 | `./mvnw test` | Run the tests only |
-| `./mvnw spring-boot:run` | Start the application |
+| `java -jar target/noisy-boy-<version>.jar` | Start the application (UI at http://localhost:8080, API under `/api`) |
+
+The Maven build downloads Node into `frontend/node/` (ignored by git) and copies `frontend/dist` into the jar.
 
 Run from the `frontend/` folder (packages come from the public npm registry, set in `frontend/.npmrc`):
 
