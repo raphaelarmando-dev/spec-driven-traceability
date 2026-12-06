@@ -6,28 +6,28 @@ Instructions for AI coding agents (and humans) working on this repository.
 
 **spec-driven-traceability** (internal codename: *Noisy Boy*) is a local desktop tool for spec-driven development. It reads requirements and tasks written in Markdown inside a git repository, builds a traceability graph (requirement → task → code → test) and warns when code changed after its spec (drift).
 
-- Status: pre-alpha, not scaffolded yet (milestone M0).
+- Status: pre-alpha, milestone M0. Backend, frontend, git hooks and CI are in place; the traceability graph is not built yet.
 - Source of truth: Markdown files in git. No database; the index lives in memory.
 - A future integration with an agent orchestrator will use a JSON contract. Keep that door open, but do not build it yet.
 
 ## Tech stack
 
 - Backend: Java 25 (Temurin), Spring Boot, Maven Wrapper. CommonMark, YAML front matter, JGit.
-- Frontend: React, TypeScript, Vite, React Flow.
+- Frontend: React, TypeScript, Vite, React Flow (planned for the graph view).
 - Tests: JUnit and AssertJ; Vitest and Testing Library; Playwright for end-to-end tests (later).
-- Tool versions are pinned in `mise.toml` (added in M0).
+- Tool versions are pinned in `mise.toml`.
 - Distribution: executable jar and a Windows app image built with `jpackage`. The UI opens in a browser window in app mode.
 
 ## Repository layout
 
-Planned. Update this section whenever the layout changes.
+Update this section whenever the layout changes.
 
 ```
 specs/              requirements and tasks (see specs/README.md)
-backend/            Spring Boot application (M0)
-frontend/           React application (M0)
+backend/            Spring Boot application
+frontend/           React application
 .githooks/          local git hooks: pre-commit and pre-push (see "Git hooks")
-.github/workflows/  CI and release pipelines (M0)
+.github/workflows/  CI (ci.yml) and, later, release pipelines
 ```
 
 ## Commands
@@ -37,7 +37,8 @@ Run from the `backend/` folder (on Windows, use `mvnw.cmd` instead of `./mvnw`):
 | Command | What it does |
 |---|---|
 | `./mvnw verify` | Build the frontend, compile, run all tests (backend and frontend) and build the jar |
-| `./mvnw test` | Run the tests only |
+| `./mvnw test` | Run the tests only (Spotless checks the Java formatting first) |
+| `./mvnw spotless:apply` | Fix Java formatting (imports, trailing whitespace, final newline) |
 | `./mvnw test -Dgroups='!integration' -Dskip.installnodenpm -Dskip.npm` | Run only the unit tests (what `pre-commit` runs): skips tests tagged `integration` and the Node steps |
 | `java -jar target/noisy-boy-<version>.jar` | Start the application (UI at http://localhost:8080, API under `/api`) |
 
@@ -51,7 +52,7 @@ Run from the `frontend/` folder (packages come from the public npm registry, set
 | `npm run dev` | Start the dev server with hot reload |
 | `npm run build` | Type-check and build into `dist/` |
 | `npm test` | Run the tests once (Vitest) |
-| `npm run lint` | Run the linter (oxlint) |
+| `npm run lint` | Run the linter (oxlint, warnings count as errors) |
 
 ## Git hooks
 
@@ -63,8 +64,8 @@ git config core.hooksPath .githooks
 
 | Hook | Runs | Blocks when |
 |---|---|---|
-| `pre-commit` | Backend unit tests and all frontend tests (about 20 s) | any of them fails |
-| `pre-push` | `./mvnw verify` in `backend/`: frontend build, every test and the jar | the build or any test fails |
+| `pre-commit` | Spotless and backend unit tests, frontend lint and all frontend tests (about 25 s) | any of them fails |
+| `pre-push` | `./mvnw verify` in `backend/`: both linters, frontend build, every test and the jar | the build, a linter or any test fails |
 
 - Every backend test that starts Spring (`@SpringBootTest`) carries `@Tag("integration")`. Tests without that tag count as unit tests and run on `pre-commit`.
 - The hooks test the files on disk, not only what is staged. Unstaged changes take part in the run.

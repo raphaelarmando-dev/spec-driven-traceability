@@ -1,0 +1,36 @@
+name: CI
+
+# A cada push, em qualquer branch: lint, build do frontend, testes e jar.
+on:
+  push:
+
+# O workflow só lê o código; não precisa de nenhuma outra permissão.
+permissions:
+  contents: read
+
+# Um push novo na mesma branch cancela o run anterior, que ainda está em andamento.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # As actions ficam presas ao SHA do commit (a tag é só o comentário): uma tag pode ser movida, o SHA não.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      # Spotless (Java), oxlint e build do frontend, todos os testes e o jar.
+      # O Node é baixado pelo próprio Maven (frontend-maven-plugin).
+      - name: Build and test
+        working-directory: backend
+        run: ./mvnw -B -ntp verify

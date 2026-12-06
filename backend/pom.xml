@@ -80,6 +80,16 @@
 							<arguments>ci --no-fund --no-audit</arguments>
 						</configuration>
 					</execution>
+					<!-- Lint do frontend (oxlint); depois do npm ci, que instala o oxlint -->
+					<execution>
+						<id>npm-lint</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<configuration>
+							<arguments>run lint</arguments>
+						</configuration>
+					</execution>
 					<execution>
 						<id>npm-build</id>
 						<goals>
@@ -142,6 +152,33 @@
 								</resource>
 							</resources>
 						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- Lint do Java: confere imports e espaços. Roda no início do build (fase validate) e falha se algo estiver fora do padrão.
+				 Para corrigir sozinho: ./mvnw spotless:apply -->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>3.12.0</version>
+				<configuration>
+					<java>
+						<removeUnusedImports/>
+						<importOrder>
+							<order>\#,java,javax,</order>
+						</importOrder>
+						<trimTrailingWhitespace/>
+						<endWithNewline/>
+					</java>
+				</configuration>
+				<executions>
+					<execution>
+						<id>spotless-check</id>
+						<phase>validate</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>

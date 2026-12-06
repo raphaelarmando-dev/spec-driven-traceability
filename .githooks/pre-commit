@@ -1,7 +1,8 @@
 #!/bin/sh
 # Bloqueia o commit se algum teste unitário falhar.
 # Backend: testes sem a etiqueta "integration" (sem subir o Spring), com o Node do Maven pulado.
-# Frontend: todos os testes (são rápidos).
+# Frontend: lint e todos os testes (são rápidos).
+# O Spotless (lint do Java) roda junto com o "mvnw test", na fase validate.
 
 . "$(dirname "$0")/_run.sh"
 
@@ -10,6 +11,11 @@ echo "pre-commit: rodando os testes unitários"
 (cd "$repo_root/backend" && run_step "  backend" \
 	./mvnw -B -ntp test -Dgroups='!integration' -Dskip.installnodenpm -Dskip.npm) || {
 	echo "Commit bloqueado: teste do backend falhou. Corrija e tente de novo."
+	exit 1
+}
+
+(cd "$repo_root/frontend" && run_step "  lint do frontend" npm run lint) || {
+	echo "Commit bloqueado: o lint do frontend falhou. Corrija e tente de novo."
 	exit 1
 }
 
