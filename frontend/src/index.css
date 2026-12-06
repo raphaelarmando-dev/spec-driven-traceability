@@ -1,13 +1,20 @@
-/* Identidade visual: azul com texto amarelo estilo LED */
+/* Tokens da identidade visual do Noisy Boy */
 :root {
-  --azul-fundo: #061a40;
-  --amarelo-led: #ffd400;
-  --texto: #e6ecff;
+  --nb-navy-950: #060820;
+  --nb-navy-800: #10154a;
+  --nb-violet-600: #4b2bd6;
+  --nb-violet-400: #7d5cff;
+  --nb-led: #ffd21f;
+  --nb-led-glow: rgb(255 210 31 / 55%);
+  --nb-ember: #ff6a1a;
+  --nb-magenta: #ff2e88;
+  --nb-text: #eef0ff;
+  --nb-text-muted: #b9bde6;
 
   color-scheme: dark;
   font-family: system-ui, sans-serif;
-  color: var(--texto);
-  background: var(--azul-fundo);
+  color: var(--nb-text);
+  background: var(--nb-navy-950);
 }
 
 body {
@@ -15,29 +22,134 @@ body {
   min-height: 100vh;
 }
 
+/* Fundo: gradiente, pinceladas, retícula e linhas de varredura */
 .home {
+  position: relative;
   display: grid;
-  place-content: center;
+  place-items: center;
   min-height: 100vh;
-  padding: 1rem;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 70% 25%, rgb(75 43 214 / 45%), transparent 60%),
+    radial-gradient(ellipse at 20% 90%, rgb(255 46 136 / 12%), transparent 50%),
+    linear-gradient(160deg, var(--nb-navy-800), var(--nb-navy-950));
+}
+
+.home::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 22%) 0 1px, transparent 1px 3px),
+    radial-gradient(rgb(255 255 255 / 7%) 1px, transparent 1.6px) 0 0 / 6px 6px;
+}
+
+.home__stroke {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 16vh;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  background: linear-gradient(90deg, transparent, var(--nb-violet-600) 15%, var(--nb-violet-400) 55%, var(--nb-violet-600) 85%, transparent);
+  clip-path: polygon(0 35%, 8% 10%, 30% 25%, 55% 0, 80% 20%, 100% 5%, 100% 70%, 85% 95%, 60% 75%, 35% 100%, 12% 80%, 0 95%);
+}
+
+.home__stroke--top {
+  top: 12%;
+  transform: rotate(-9deg);
+}
+
+.home__stroke--bottom {
+  bottom: 10%;
+  transform: rotate(-6deg);
+  opacity: 0.35;
+}
+
+/* Coluna vertical de kanji em LED */
+.kanji-column {
+  position: absolute;
+  top: 5vh;
+  left: 4vw;
+  margin: 0;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  /* 6 kanji + 2 espaços: limitado pela altura para nunca quebrar */
+  font-size: clamp(2rem, min(11vw, 12.5vh), 8rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--nb-led);
+  text-shadow: 0 0 4px var(--nb-led), 0 0 18px var(--nb-led-glow);
+}
+
+/* Espaço entre as palavras, no sentido da escrita (vertical) */
+.kanji-column span + span {
+  margin-inline-start: 0.35em;
+}
+
+/* Bloco central: marca, logotipo e subtítulo */
+.brand {
+  position: relative;
+  z-index: 1;
   text-align: center;
 }
 
-.led {
+/* Logotipo em texto: letras largas em amarelo LED */
+.wordmark {
   margin: 0;
-  font-family: ui-monospace, monospace;
-  font-size: clamp(1.5rem, 6vw, 3rem);
-  letter-spacing: 0.2em;
-  color: var(--amarelo-led);
-  text-shadow: 0 0 6px var(--amarelo-led), 0 0 18px rgb(255 212 0 / 50%);
+  font-family: "Audiowide", system-ui, sans-serif;
+  font-size: clamp(2.25rem, 9vw, 5.5rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--nb-led);
+  text-shadow: 0 0 3px var(--nb-led), 0 0 16px var(--nb-led-glow), 0 0 36px rgb(255 210 31 / 25%);
 }
 
-h1 {
-  margin: 0.5rem 0 0;
-  font-size: clamp(2rem, 8vw, 4rem);
+/* Katakana em itálico, alinhado à direita sob o logotipo */
+.katakana {
+  margin: 0.2rem 0 0;
+  padding-right: 0.4em;
+  text-align: right;
+  font-size: clamp(0.95rem, 2.6vw, 1.4rem);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: var(--nb-led);
+  text-shadow: 0 0 6px var(--nb-led-glow);
 }
 
 .tagline {
-  margin: 0.25rem 0 0;
-  opacity: 0.8;
+  margin: 1.25rem 0 0;
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--nb-text-muted);
+}
+
+/* Cintilação do LED só para quem não pediu menos movimento */
+@media (prefers-reduced-motion: no-preference) {
+  .kanji-column,
+  .katakana {
+    animation: led-flicker 6s steps(1) infinite;
+  }
+}
+
+@keyframes led-flicker {
+  0%, 92%, 96%, 100% { opacity: 1; }
+  94% { opacity: 0.55; }
+  98% { opacity: 0.8; }
+}
+
+/* Telas estreitas: kanji menor e mais discreto */
+@media (max-width: 600px) {
+  .kanji-column {
+    font-size: min(2.25rem, 11vh);
+    opacity: 0.85;
+  }
 }
