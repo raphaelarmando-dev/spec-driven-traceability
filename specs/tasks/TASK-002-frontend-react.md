@@ -1,7 +1,7 @@
 ---
 id: TASK-002
 title: Frontend React com Vite
-status: todo
+status: done
 implements: [REQ-001]
 covers: [REQ-001/AC-1]
 depends_on: [TASK-001]
@@ -24,6 +24,6 @@ Ter o frontend criado em `frontend/` com React, TypeScript e Vite, compilando e 
 
 ## Definição de pronto
 
-- [ ] `npm run build` e `npm test` passam em `frontend/`.
-- [ ] Testes marcados com os critérios que cobrem.
-- [ ] Merge na `main` com `Refs: TASK-002`.
+- [x] `npm run build` e `npm test` passam em `frontend/`.
+- [x] Testes marcados com os critérios que cobrem.
+- [x] Merge na `main` com `Refs: TASK-002`.

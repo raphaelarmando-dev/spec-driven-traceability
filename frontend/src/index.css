@@ -1,0 +1,43 @@
+/* Identidade visual: azul com texto amarelo estilo LED */
+:root {
+  --azul-fundo: #061a40;
+  --amarelo-led: #ffd400;
+  --texto: #e6ecff;
+
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--azul-fundo);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.home {
+  display: grid;
+  place-content: center;
+  min-height: 100vh;
+  padding: 1rem;
+  text-align: center;
+}
+
+.led {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: clamp(1.5rem, 6vw, 3rem);
+  letter-spacing: 0.2em;
+  color: var(--amarelo-led);
+  text-shadow: 0 0 6px var(--amarelo-led), 0 0 18px rgb(255 212 0 / 50%);
+}
+
+h1 {
+  margin: 0.5rem 0 0;
+  font-size: clamp(2rem, 8vw, 4rem);
+}
+
+.tagline {
+  margin: 0.25rem 0 0;
+  opacity: 0.8;
+}

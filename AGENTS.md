@@ -40,7 +40,15 @@ Run from the `backend/` folder (on Windows, use `mvnw.cmd` instead of `./mvnw`):
 | `./mvnw test` | Run the tests only |
 | `./mvnw spring-boot:run` | Start the application |
 
-Frontend commands are added in M0.
+Run from the `frontend/` folder (packages come from the public npm registry, set in `frontend/.npmrc`):
+
+| Command | What it does |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm run dev` | Start the dev server with hot reload |
+| `npm run build` | Type-check and build into `dist/` |
+| `npm test` | Run the tests once (Vitest) |
+| `npm run lint` | Run the linter (oxlint) |
 
 ## How work is done (spec-driven)
 
