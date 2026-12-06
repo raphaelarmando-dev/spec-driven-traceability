@@ -102,6 +102,28 @@
 				</executions>
 			</plugin>
 
+			<!-- Apaga static/ antes de copiar o frontend: sem isso, arquivos de builds antigos entram no jar -->
+			<plugin>
+				<artifactId>maven-clean-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>clean-static</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>clean</goal>
+						</goals>
+						<configuration>
+							<excludeDefaultDirectories>true</excludeDefaultDirectories>
+							<filesets>
+								<fileset>
+									<directory>${project.build.outputDirectory}/static</directory>
+								</fileset>
+							</filesets>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
 			<!-- Copia frontend/dist para static/, servido pelo Spring Boot -->
 			<plugin>
 				<artifactId>maven-resources-plugin</artifactId>
