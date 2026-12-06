@@ -22,6 +22,7 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 // Cache do frontend servido pelo jar: a tela nova aparece depois de trocar o jar.
 // Depende do build do frontend copiado para static/ (rodar via ./mvnw).
+@Tag("integration")
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class StaticCachingIntegrationTest {
 

@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 // Teste de integração: contexto completo e requisição HTTP simulada
+@Tag("integration")
 @SpringBootTest
 @AutoConfigureMockMvc
 class StatusControllerIntegrationTest {

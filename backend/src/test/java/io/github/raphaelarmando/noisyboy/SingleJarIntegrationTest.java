@@ -16,6 +16,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 // Servidor real em porta aleatória: tela e API servidas pela mesma aplicação.
 // Depende do build do frontend copiado para static/ (rodar via ./mvnw).
+@Tag("integration")
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class SingleJarIntegrationTest {
 

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Bloqueia o push se a suíte completa falhar.
+# "verify" compila o frontend, roda todos os testes (unitários e de integração) e monta o jar.
+
+. "$(dirname "$0")/_run.sh"
+
+echo "pre-push: rodando a suíte completa"
+
+(cd "$repo_root/backend" && run_step "  build e testes" ./mvnw -B -ntp verify) || {
+	echo "Push bloqueado: o build ou algum teste falhou. Corrija e tente de novo."
+	exit 1
+}

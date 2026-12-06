@@ -26,7 +26,7 @@ Planned. Update this section whenever the layout changes.
 specs/              requirements and tasks (see specs/README.md)
 backend/            Spring Boot application (M0)
 frontend/           React application (M0)
-.githooks/          local git hooks (M0)
+.githooks/          local git hooks: pre-commit and pre-push (see "Git hooks")
 .github/workflows/  CI and release pipelines (M0)
 ```
 
@@ -38,6 +38,7 @@ Run from the `backend/` folder (on Windows, use `mvnw.cmd` instead of `./mvnw`):
 |---|---|
 | `./mvnw verify` | Build the frontend, compile, run all tests (backend and frontend) and build the jar |
 | `./mvnw test` | Run the tests only |
+| `./mvnw test -Dgroups='!integration' -Dskip.installnodenpm -Dskip.npm` | Run only the unit tests (what `pre-commit` runs): skips tests tagged `integration` and the Node steps |
 | `java -jar target/noisy-boy-<version>.jar` | Start the application (UI at http://localhost:8080, API under `/api`) |
 
 The Maven build downloads Node into `frontend/node/` (ignored by git) and copies `frontend/dist` into the jar.
@@ -51,6 +52,23 @@ Run from the `frontend/` folder (packages come from the public npm registry, set
 | `npm run build` | Type-check and build into `dist/` |
 | `npm test` | Run the tests once (Vitest) |
 | `npm run lint` | Run the linter (oxlint) |
+
+## Git hooks
+
+The hooks live in `.githooks/` and are plain `sh` scripts (they run in Git Bash on Windows, no extra tools). Enable them once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+| Hook | Runs | Blocks when |
+|---|---|---|
+| `pre-commit` | Backend unit tests and all frontend tests (about 20 s) | any of them fails |
+| `pre-push` | `./mvnw verify` in `backend/`: frontend build, every test and the jar | the build or any test fails |
+
+- Every backend test that starts Spring (`@SpringBootTest`) carries `@Tag("integration")`. Tests without that tag count as unit tests and run on `pre-commit`.
+- The hooks test the files on disk, not only what is staged. Unstaged changes take part in the run.
+- `git commit --no-verify` and `git push --no-verify` skip the hooks. They are a local safety net, not a gate: the CI is the one that cannot be skipped.
 
 ## How work is done (spec-driven)
 

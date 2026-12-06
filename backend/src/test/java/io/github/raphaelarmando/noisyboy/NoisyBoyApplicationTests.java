@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 // Sobe o contexto completo do Spring
+@Tag("integration")
 @SpringBootTest
 class NoisyBoyApplicationTests {
 
