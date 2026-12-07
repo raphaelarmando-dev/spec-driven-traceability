@@ -27,7 +27,8 @@ specs/              requirements and tasks (see specs/README.md)
 backend/            Spring Boot application
 frontend/           React application
 .githooks/          local git hooks: pre-commit and pre-push (see "Git hooks")
-.github/workflows/  CI (ci.yml) and, later, release pipelines
+.github/workflows/  CI (ci.yml: secret scan, lint, build, tests) and, later, release pipelines
+.github/dependabot.yml  weekly dependency updates (Maven, npm, GitHub Actions)
 ```
 
 ## Commands

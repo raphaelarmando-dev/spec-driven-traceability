@@ -1,6 +1,6 @@
 name: CI
 
-# A cada push, em qualquer branch: lint, build do frontend, testes e jar.
+# A cada push, em qualquer branch: varredura de segredos, lint, build do frontend, testes e jar.
 on:
   push:
 
@@ -22,6 +22,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Histórico inteiro: o gitleaks procura segredos em todos os commits, não só no último.
+          fetch-depth: 0
+
+      # Varredura de segredos (senhas, chaves, tokens). Falha o CI se achar algum.
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
