@@ -2,7 +2,7 @@
 id: REQ-001
 title: Base do projeto com build, testes e CI
 type: non-functional
-status: approved
+status: implemented
 priority: must
 milestone: M0
 depends_on: []

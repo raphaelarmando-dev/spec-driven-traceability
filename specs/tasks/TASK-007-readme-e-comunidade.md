@@ -1,7 +1,7 @@
 ---
 id: TASK-007
 title: README com selo do CI e arquivos da comunidade
-status: todo
+status: done
 implements: [REQ-001]
 covers: [REQ-001/AC-5]
 depends_on: [TASK-005]
@@ -25,6 +25,6 @@ Quem abrir o repositório entende o que é a ferramenta, como rodar, como contri
 
 ## Definição de pronto
 
-- [ ] README, CONTRIBUTING e SECURITY publicados.
-- [ ] REQ-001 com `status: implemented`.
-- [ ] Merge na `main` com `Refs: TASK-007`.
+- [x] README, CONTRIBUTING e SECURITY publicados.
+- [x] REQ-001 com `status: implemented`.
+- [x] Merge na `main` com `Refs: TASK-007`.
