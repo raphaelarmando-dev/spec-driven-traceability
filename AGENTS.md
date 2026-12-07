@@ -83,7 +83,9 @@ git config core.hooksPath .githooks
 ## Git conventions
 
 - Conventional Commits in English, with a `Refs: <task-id>` footer.
-- No direct commits to `main`. Each slice is squash-merged into `main`. No pull requests (single maintainer).
+- No direct commits to `main`. Each slice goes in through a pull request, squash-merged into `main` as a single commit.
+- The PR title is the commit subject (Conventional Commits) and the PR body is the commit body: What changed / Why / How to test / `Refs: <task-id>`.
+- Single maintainer: no required reviewers. The CI must be green before the merge.
 - No `Co-Authored-By` trailers.
 - SemVer tags: `vMAJOR.MINOR.PATCH`.
 - LF line endings, enforced by `.gitattributes`.
