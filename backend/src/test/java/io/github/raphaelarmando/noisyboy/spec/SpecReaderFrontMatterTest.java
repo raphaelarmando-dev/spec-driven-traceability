@@ -26,7 +26,9 @@ class SpecReaderFrontMatterTest {
 			depends_on: []
 			---
 
-			## Requisito
+			## Critérios de aceite
+
+			- **AC-1:** Dado um clone limpo, quando eu rodo o build, então tudo passa.
 			""";
 
 	private static final String VALID_TASK = """
@@ -104,6 +106,10 @@ class SpecReaderFrontMatterTest {
 				priority: must
 				milestone: M1
 				---
+
+				## Critérios de aceite
+
+				- **AC-1:** Dado algo, quando acontece, então funciona.
 				""");
 
 		SpecSet specs = reader.read(root);
