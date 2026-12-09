@@ -2,7 +2,7 @@
 id: REQ-003
 title: Leitura das specs do repositório
 type: functional
-status: approved
+status: implemented
 priority: must
 milestone: M1
 depends_on: [REQ-001]

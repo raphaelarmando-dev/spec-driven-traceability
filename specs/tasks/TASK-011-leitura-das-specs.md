@@ -1,7 +1,7 @@
 ---
 id: TASK-011
 title: Leitura do front matter e dos critérios
-status: doing
+status: done
 implements: [REQ-003]
 covers: [REQ-003/AC-1, REQ-003/AC-2, REQ-003/AC-3, REQ-003/AC-4]
 depends_on: []
@@ -26,5 +26,5 @@ O núcleo em Java puro (sem Spring) lê as specs de uma pasta e devolve requisit
 
 ## Definição de pronto
 
-- [ ] Critérios do REQ-003 com testes marcados.
-- [ ] Merge na `main` com `Refs: TASK-011`.
+- [x] Critérios do REQ-003 com testes marcados.
+- [x] Merge na `main` com `Refs: TASK-011`.
