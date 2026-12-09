@@ -26,7 +26,7 @@ Update this section whenever the layout changes.
 README.md, CONTRIBUTING.md, SECURITY.md  public project docs
 docs/images/       images used by the README
 specs/              requirements and tasks (see specs/README.md)
-backend/            Spring Boot application
+backend/            Spring Boot application; `spec` package reads specs/ (pure Java, no Spring)
 frontend/           React application
 .githooks/          local git hooks: pre-commit and pre-push (see "Git hooks")
 .github/workflows/  CI (ci.yml: secret scan, lint, build, tests) and, later, release pipelines
