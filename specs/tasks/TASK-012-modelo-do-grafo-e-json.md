@@ -1,7 +1,7 @@
 ---
 id: TASK-012
 title: Modelo do grafo e saída em JSON
-status: todo
+status: doing
 implements: [REQ-004]
 covers: [REQ-004/AC-2, REQ-004/AC-4]
 depends_on: [TASK-011]

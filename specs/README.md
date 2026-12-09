@@ -88,3 +88,49 @@ Test markers, so a test can be traced to the criterion it proves:
 Both follow the same pattern (`REQ-\d+/AC-\d+`), so one search finds them in any language.
 
 Drift: when a file linked to a task changes after the last change to that task's spec, the tool will flag it for review.
+
+## Graph format (JSON)
+
+The specs are turned into a graph and written as JSON. This JSON is a contract for scripts, the CI and other tools, so it is versioned and stable.
+
+```json
+{
+  "schemaVersion": 1,
+  "nodes": [
+    { "id": "REQ-003", "type": "requirement", "title": "...", "status": "implemented", "file": "specs/requirements/REQ-003-leitura-das-specs.md" },
+    { "id": "REQ-003/AC-1", "type": "criterion", "text": "..." },
+    { "id": "TASK-011", "type": "task", "title": "...", "status": "done", "file": "specs/tasks/TASK-011-leitura-das-specs.md" }
+  ],
+  "edges": [
+    { "from": "REQ-003", "to": "REQ-003/AC-1", "type": "has_criterion" },
+    { "from": "TASK-011", "to": "REQ-003", "type": "implements" },
+    { "from": "TASK-011", "to": "REQ-003/AC-1", "type": "covers" },
+    { "from": "TASK-012", "to": "TASK-011", "type": "depends_on" }
+  ]
+}
+```
+
+Nodes:
+
+| `type` | Fields |
+|---|---|
+| `requirement` | `id`, `type`, `title`, `status`, `file` |
+| `criterion` | `id` (`REQ-001/AC-1`), `type`, `text` |
+| `task` | `id`, `type`, `title`, `status`, `file` |
+
+Edges (every edge has `from`, `to` and `type`):
+
+| `type` | From → to |
+|---|---|
+| `has_criterion` | requirement → its acceptance criterion |
+| `implements` | task → requirement |
+| `covers` | task → acceptance criterion |
+| `depends_on` | requirement → requirement, or task → task |
+
+Rules:
+
+- `schemaVersion` is an integer. It goes up only when a change breaks existing readers (a field removed, renamed or with a new meaning). New optional fields keep the same version.
+- Fields that do not apply to a node type are left out, never written as `null`.
+- `file` is relative to the repository root and always uses `/`.
+- Stable order: each requirement followed by its criteria (`AC-2` before `AC-10`), then the tasks, all by ID. Edges are sorted by `from`, then `type`, then `to`. Two runs over the same specs give the same text, with `\n` line endings on any system.
+- Edges only connect nodes that exist. A broken reference is reported as a read error, not written as an edge.
