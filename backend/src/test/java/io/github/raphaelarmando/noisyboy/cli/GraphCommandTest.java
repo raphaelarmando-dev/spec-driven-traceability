@@ -9,6 +9,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.lib.PersonIdent;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -107,6 +110,29 @@ class GraphCommandTest {
 		// O status inválido e, por causa dele, a tarefa apontando para um requisito que não foi lido
 		assertThat(err.toString(StandardCharsets.UTF_8)).contains("specs/requirements/REQ-001-exemplo.md", "banana",
 				"specs/tasks/TASK-001-exemplo.md");
+	}
+
+	@Test
+	@Tag("REQ-006/AC-2")
+	void stillPrintsTheGraphWhenACommitRefersToAnUnknownTask() throws IOException, GitAPIException {
+		writeRequirement("Requisito", "approved");
+		writeTask();
+		PersonIdent author = new PersonIdent("Teste", "teste@example.com");
+		try (Git git = Git.init().setDirectory(repository.toFile()).setInitialBranch("main").call()) {
+			git.add().addFilepattern(".").call();
+			git.commit()
+				.setMessage("docs: specs\n\nRefs: TASK-001, TASK-999")
+				.setAuthor(author)
+				.setCommitter(author)
+				.setSign(false)
+				.call();
+		}
+
+		int exitCode = run(repository.toString());
+
+		assertThat(exitCode).isZero();
+		assertThat(err.toString(StandardCharsets.UTF_8)).contains("unknown task 'TASK-999'");
+		assertThat(out.toString(StandardCharsets.UTF_8)).contains("\"changed\"");
 	}
 
 	@Test

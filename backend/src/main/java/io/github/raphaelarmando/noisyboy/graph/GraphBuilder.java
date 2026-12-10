@@ -8,7 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
+import io.github.raphaelarmando.noisyboy.git.FileChange;
 import io.github.raphaelarmando.noisyboy.marker.TestMarker;
 import io.github.raphaelarmando.noisyboy.spec.Criterion;
 import io.github.raphaelarmando.noisyboy.spec.Requirement;
@@ -27,14 +30,14 @@ public final class GraphBuilder {
 	private GraphBuilder() {
 	}
 
-	public static Graph build(SpecSet specs, List<TestMarker> markers) {
+	public static Graph build(SpecSet specs, List<TestMarker> markers, List<FileChange> changes) {
 		List<Requirement> requirements = specs.requirements()
 			.stream()
 			.sorted(Comparator.comparing(Requirement::id))
 			.toList();
 		List<Task> tasks = specs.tasks().stream().sorted(Comparator.comparing(Task::id)).toList();
 
-		// Nós: cada requisito seguido dos seus critérios, depois as tarefas e por fim os testes
+		// Nós: cada requisito seguido dos seus critérios, depois as tarefas, os testes e os arquivos
 		List<Node> nodes = new ArrayList<>();
 		for (Requirement requirement : requirements) {
 			nodes.add(Node.spec(requirement.id(), NodeType.REQUIREMENT, requirement.title(),
@@ -53,6 +56,11 @@ public final class GraphBuilder {
 		markers.forEach(marker -> tests.put(testId(marker),
 				Node.test(testId(marker), marker.testName(), marker.file())));
 		nodes.addAll(tests.values());
+		// Um nó por arquivo, mesmo que várias tarefas tenham mexido nele
+		changes.stream()
+			.map(FileChange::file)
+			.collect(Collectors.toCollection(TreeSet::new))
+			.forEach(file -> nodes.add(Node.file(file)));
 
 		// Arestas: só entre nós que existem. Referência quebrada já é erro de leitura, não vira aresta solta.
 		Set<String> nodeIds = new HashSet<>();
@@ -71,6 +79,8 @@ public final class GraphBuilder {
 
 		markers.forEach(
 				marker -> edges.add(new Edge(marker.criterionId(), testId(marker), EdgeType.TESTED_BY)));
+
+		changes.forEach(change -> edges.add(new Edge(change.taskId(), change.file(), EdgeType.CHANGED)));
 
 		List<Edge> validEdges = edges.stream()
 			.filter(edge -> nodeIds.contains(edge.from()) && nodeIds.contains(edge.to()))

@@ -100,12 +100,14 @@ The specs are turned into a graph and written as JSON. This JSON is a contract f
     { "id": "REQ-003", "type": "requirement", "title": "...", "status": "implemented", "file": "specs/requirements/REQ-003-leitura-das-specs.md" },
     { "id": "REQ-003/AC-1", "type": "criterion", "text": "...", "covered": true },
     { "id": "TASK-011", "type": "task", "title": "...", "status": "done", "file": "specs/tasks/TASK-011-leitura-das-specs.md" },
-    { "id": "backend/.../SpecReaderTest.java#readsTheSpecs", "type": "test", "title": "readsTheSpecs", "file": "backend/.../SpecReaderTest.java" }
+    { "id": "backend/.../SpecReaderTest.java#readsTheSpecs", "type": "test", "title": "readsTheSpecs", "file": "backend/.../SpecReaderTest.java" },
+    { "id": "backend/.../SpecReader.java", "type": "file", "file": "backend/.../SpecReader.java" }
   ],
   "edges": [
     { "from": "REQ-003", "to": "REQ-003/AC-1", "type": "has_criterion" },
     { "from": "TASK-011", "to": "REQ-003", "type": "implements" },
     { "from": "TASK-011", "to": "REQ-003/AC-1", "type": "covers" },
+    { "from": "TASK-011", "to": "backend/.../SpecReader.java", "type": "changed" },
     { "from": "REQ-003/AC-1", "to": "backend/.../SpecReaderTest.java#readsTheSpecs", "type": "tested_by" },
     { "from": "TASK-012", "to": "TASK-011", "type": "depends_on" }
   ]
@@ -120,6 +122,7 @@ Nodes:
 | `criterion` | `id` (`REQ-001/AC-1`), `type`, `text`, `covered` |
 | `task` | `id`, `type`, `title`, `status`, `file` |
 | `test` | `id` (`<file>#<name>`), `type`, `title`, `file` |
+| `file` | `id` (the path), `type`, `file` |
 
 Edges (every edge has `from`, `to` and `type`):
 
@@ -128,6 +131,7 @@ Edges (every edge has `from`, `to` and `type`):
 | `has_criterion` | requirement → its acceptance criterion |
 | `implements` | task → requirement |
 | `covers` | task → acceptance criterion |
+| `changed` | task → file changed by one of its commits |
 | `tested_by` | acceptance criterion → test with its marker |
 | `depends_on` | requirement → requirement, or task → task |
 
@@ -138,5 +142,6 @@ Rules:
 - `file` is relative to the repository root and always uses `/`.
 - `covered` is `true` when at least one task lists the criterion in `covers` and all of them are `done` (cancelled tasks do not count). The tool does not run the tests: a covered criterion with no `tested_by` edge has no test pointing to it.
 - Test markers are read from `.java` files under `src/test/` and from `.test.ts(x)` / `.spec.ts(x)` files. Markers inside comments or string literals are ignored, and so are dependency and build folders. A marker that points to an unknown criterion is an error.
-- Stable order: each requirement followed by its criteria (`AC-2` before `AC-10`), then the tasks, then the tests, all by ID. Edges are sorted by `from`, then `type`, then `to`. Two runs over the same specs give the same text, with `\n` line endings on any system.
+- Stable order: each requirement followed by its criteria (`AC-2` before `AC-10`), then the tasks, then the tests, then the files, all by ID. Edges are sorted by `from`, then `type`, then `to`. Two runs over the same specs give the same text, with `\n` line endings on any system.
+- Files come from the history of the `main` branch (or `origin/main`): a commit with a `Refs: TASK-xxx` footer links that task to every file it changed. Files that no longer exist are left out. A `Refs:` to an unknown task is a warning on standard error, not a failure. A folder without git gives a graph without files.
 - Edges only connect nodes that exist. A broken reference is reported as a read error, not written as an edge.

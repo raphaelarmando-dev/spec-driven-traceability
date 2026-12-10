@@ -1,7 +1,7 @@
 ---
 id: TASK-015
 title: Ligação das tarefas com os arquivos pelo git
-status: todo
+status: done
 implements: [REQ-006]
 covers: [REQ-006/AC-1, REQ-006/AC-2]
 depends_on: [TASK-012]
@@ -24,4 +24,4 @@ O grafo ganha nós de arquivo, ligados às tarefas pelos commits da `main` com `
 
 ## Definição de pronto
 
-- [ ] Merge na `main` com `Refs: TASK-015`.
+- [x] Merge na `main` com `Refs: TASK-015`.

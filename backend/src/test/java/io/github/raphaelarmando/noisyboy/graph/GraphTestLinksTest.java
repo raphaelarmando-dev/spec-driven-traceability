@@ -33,7 +33,7 @@ class GraphTestLinksTest {
 		List<TestMarker> markers = List.of(new TestMarker("REQ-001/AC-1", "proves", "src/test/java/ATest.java"),
 				new TestMarker("REQ-001/AC-2", "proves", "src/test/java/ATest.java"));
 
-		Graph graph = GraphBuilder.build(specs, markers);
+		Graph graph = GraphBuilder.build(specs, markers, List.of());
 
 		String testId = "src/test/java/ATest.java#proves";
 		assertThat(graph.nodes()).filteredOn(node -> node.type() == NodeType.TEST)
@@ -50,7 +50,7 @@ class GraphTestLinksTest {
 						taskCovering("TASK-002", TaskStatus.TODO, "REQ-001/AC-2")),
 				List.of());
 
-		Graph graph = GraphBuilder.build(specs, List.of());
+		Graph graph = GraphBuilder.build(specs, List.of(), List.of());
 
 		assertThat(covered(graph, "REQ-001/AC-1")).isTrue();
 		// Uma das duas tarefas ainda está pendente
@@ -67,7 +67,7 @@ class GraphTestLinksTest {
 						taskCovering("TASK-002", TaskStatus.CANCELLED, "REQ-001/AC-1", "REQ-001/AC-2")),
 				List.of());
 
-		Graph graph = GraphBuilder.build(specs, List.of());
+		Graph graph = GraphBuilder.build(specs, List.of(), List.of());
 
 		assertThat(covered(graph, "REQ-001/AC-1")).isTrue();
 		assertThat(covered(graph, "REQ-001/AC-2")).isFalse();

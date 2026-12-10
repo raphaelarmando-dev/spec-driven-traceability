@@ -6,6 +6,8 @@ import java.nio.file.Path;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import io.github.raphaelarmando.noisyboy.git.GitHistoryReader;
+import io.github.raphaelarmando.noisyboy.git.History;
 import io.github.raphaelarmando.noisyboy.graph.GraphBuilder;
 import io.github.raphaelarmando.noisyboy.graph.GraphJson;
 import io.github.raphaelarmando.noisyboy.marker.MarkerSet;
@@ -13,6 +15,7 @@ import io.github.raphaelarmando.noisyboy.marker.TestMarkerReader;
 import io.github.raphaelarmando.noisyboy.spec.Criterion;
 import io.github.raphaelarmando.noisyboy.spec.SpecReader;
 import io.github.raphaelarmando.noisyboy.spec.SpecSet;
+import io.github.raphaelarmando.noisyboy.spec.Task;
 
 // Comando "graph <pasta>": lê as specs e imprime o grafo em JSON, sem subir o Spring.
 // As saídas vêm por parâmetro para o teste conseguir capturar o que foi impresso.
@@ -59,9 +62,17 @@ public final class GraphCommand {
 			return SPEC_ERRORS;
 		}
 
-		out.print(GraphJson.write(GraphBuilder.build(specs, tests.markers())));
+		// Problema no histórico é só aviso: vai para o stderr e o grafo sai mesmo assim
+		History history = new GitHistoryReader().read(folder, taskIds(specs));
+		history.warnings().forEach(err::println);
+
+		out.print(GraphJson.write(GraphBuilder.build(specs, tests.markers(), history.changes())));
 		out.print('\n');
 		return OK;
+	}
+
+	private static Set<String> taskIds(SpecSet specs) {
+		return specs.tasks().stream().map(Task::id).collect(Collectors.toSet());
 	}
 
 	private static Set<String> criterionIds(SpecSet specs) {

@@ -2,7 +2,7 @@
 id: REQ-006
 title: Ligação das tarefas com o código pelo histórico do git
 type: functional
-status: approved
+status: implemented
 priority: should
 milestone: M1
 depends_on: [REQ-004]
