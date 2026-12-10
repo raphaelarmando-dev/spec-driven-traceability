@@ -1,7 +1,7 @@
 ---
 id: TASK-013
 title: Comando graph na linha de comando
-status: doing
+status: done
 implements: [REQ-004]
 covers: [REQ-004/AC-1, REQ-004/AC-3]
 depends_on: [TASK-012]
@@ -25,5 +25,5 @@ O mesmo jar roda `graph <pasta>` e imprime o JSON, sem subir o servidor. Sem arg
 
 ## Definição de pronto
 
-- [ ] Comando documentado.
-- [ ] Merge na `main` com `Refs: TASK-013`.
+- [x] Comando documentado.
+- [x] Merge na `main` com `Refs: TASK-013`.
