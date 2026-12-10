@@ -8,7 +8,7 @@ Instructions for AI coding agents (and humans) working on this repository.
 
 - Status: pre-alpha. Milestone M0 (project base) is done: backend, frontend, single jar, git hooks, CI, README and community files. Milestone M1 (traceability graph) is in progress: the `graph` command prints the specs as a graph in a versioned JSON format; tests are linked to acceptance criteria and files to tasks (through the git history); the app shows it as a tree per requirement (`GET /api/graph`). The UI is moving to a blue hacker terminal look (REQ-002, TASK-017).
 - Source of truth: Markdown files in git. No database; the index lives in memory.
-- A future integration with an agent orchestrator will use a JSON contract. Keep that door open, but do not build it yet.
+- AI stays out of the tool: Noisy Boy is the source of truth and the checker. An agent orchestrator (M3) talks to it through a versioned JSON contract (REQ-010). Do not add AI model calls or API keys.
 
 ## Tech stack
 

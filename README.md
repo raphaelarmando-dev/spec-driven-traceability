@@ -99,8 +99,9 @@ git config core.hooksPath .githooks
 ## Roadmap
 
 - **M0, project base:** backend, frontend, single jar, hooks and CI. Done.
-- **M1, the graph:** specs become nodes and edges, first as JSON on the command line, then on screen. Done.
-- **M2, the check:** a `check` command, a Docker image and a GitHub Action to fail a build on drift.
+- **M1, the graph:** specs become nodes and edges, first as JSON on the command line, then on screen, with a link to open each item in the editor.
+- **M2, the check:** the tool finds problems on its own: drift between specs and code from the git history, criteria proven (or broken) by real test results, and the impact of a change. A `check` command, a Docker image and a GitHub Action fail a build on them.
+- **M3, live and agents:** the graph updates by itself, links reach classes and methods, and a versioned JSON contract lets an agent orchestrator ask what a task needs and whether it was delivered.
 
 ## Contributing and security
 
