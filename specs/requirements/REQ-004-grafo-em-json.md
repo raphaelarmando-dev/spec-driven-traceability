@@ -2,7 +2,7 @@
 id: REQ-004
 title: Grafo de rastreabilidade em JSON pela linha de comando
 type: functional
-status: approved
+status: implemented
 priority: must
 milestone: M1
 depends_on: [REQ-003]

@@ -20,13 +20,14 @@ The repository is named `spec-driven-traceability`; **Noisy Boy** is the name of
 
 ## Status
 
-Pre-alpha, milestone M0 (project base). Today the project has:
+Pre-alpha, milestone M1 (the graph) in progress. Today the project has:
 
+- a `graph` command that reads the specs of a repository and prints the traceability graph as JSON;
 - a Spring Boot backend with a status endpoint (`GET /api/status`);
 - a React frontend with the Noisy Boy home screen, served by the backend from a single jar;
 - tests for both sides, local git hooks, and a CI that lints, scans for secrets, builds and tests every push.
 
-The traceability graph and the drift check are **not built yet**. They are the next milestones.
+The graph does not link code and tests yet, there is no graph view, and the drift check is **not built yet**.
 
 ## How it will work
 
@@ -63,6 +64,16 @@ Then open http://localhost:8080. On Windows, use `mvnw.cmd` instead of `./mvnw`.
 
 `./mvnw verify` downloads Node into `frontend/node/`, builds the frontend, runs the linters and every test, and packs everything into one jar.
 
+### Print the graph
+
+From `backend/`, point the `graph` command at any repository that has a `specs/` folder (`..` is this one):
+
+```
+java -jar target/noisy-boy-0.1.0-SNAPSHOT.jar graph ..
+```
+
+It prints the JSON and exits without starting the web server. If a spec has a problem, it prints every error to standard error instead of the JSON. Exit codes: `0` success, `1` errors in the specs, `2` wrong usage. The format is described in [`specs/README.md`](specs/README.md#graph-format-json).
+
 ## Develop
 
 | Where | Command | What it does |
@@ -84,8 +95,8 @@ git config core.hooksPath .githooks
 
 ## Roadmap
 
-- **M0, project base:** backend, frontend, single jar, hooks and CI. This is what exists today.
-- **M1, the graph:** specs become nodes and edges, first as JSON on the command line, then on screen.
+- **M0, project base:** backend, frontend, single jar, hooks and CI. Done.
+- **M1, the graph:** specs become nodes and edges, first as JSON on the command line (done), then on screen.
 - **M2, the check:** a `check` command, a Docker image and a GitHub Action to fail a build on drift.
 
 ## Contributing and security
