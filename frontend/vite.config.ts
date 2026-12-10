@@ -4,6 +4,8 @@ import { defineConfig } from 'vitest/config'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // No npm run dev, a API vem do Spring Boot rodando na porta 8080
+  server: { proxy: { '/api': 'http://localhost:8080' } },
   test: {
     // DOM simulado para testar componentes
     environment: 'jsdom',
