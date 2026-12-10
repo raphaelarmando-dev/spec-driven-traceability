@@ -44,6 +44,13 @@
 			<artifactId>jackson-databind</artifactId>
 		</dependency>
 
+		<!-- Leitura do histórico do git (arquivos alterados por tarefa), sem depender do git instalado -->
+		<dependency>
+			<groupId>org.eclipse.jgit</groupId>
+			<artifactId>org.eclipse.jgit</artifactId>
+			<version>7.8.1.202611041320-r</version>
+		</dependency>
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
@@ -64,6 +71,17 @@
 						</goals>
 					</execution>
 				</executions>
+			</plugin>
+
+			<!-- O JGit grava um arquivo de configuração na pasta do usuário; nos testes, ele fica dentro de target/ -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<environmentVariables>
+						<XDG_CONFIG_HOME>${project.build.directory}/xdg-config</XDG_CONFIG_HOME>
+					</environmentVariables>
+				</configuration>
 			</plugin>
 
 			<!-- Build do frontend dentro do build do Maven -->

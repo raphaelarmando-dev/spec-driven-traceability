@@ -28,7 +28,7 @@ class GraphJsonTest {
 			task("TASK-003", List.of("REQ-003"), List.of("REQ-003/AC-1"), List.of("TASK-002")));
 
 	private static String json(List<Requirement> requirements, List<Task> tasks) {
-		return GraphJson.write(GraphBuilder.build(new SpecSet(requirements, tasks, List.of()), List.of()));
+		return GraphJson.write(GraphBuilder.build(new SpecSet(requirements, tasks, List.of()), List.of(), List.of()));
 	}
 
 	@Test

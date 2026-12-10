@@ -3,6 +3,7 @@ package io.github.raphaelarmando.noisyboy.graph;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -29,7 +30,7 @@ class GraphOwnRepositoryTest {
 			.collect(Collectors.toSet());
 		MarkerSet tests = new TestMarkerReader().read(Path.of(".."), criteria);
 
-		Graph graph = GraphBuilder.build(specs, tests.markers());
+		Graph graph = GraphBuilder.build(specs, tests.markers(), List.of());
 
 		// Nenhum marcador do projeto aponta para um critério que não existe
 		assertThat(tests.errors()).isEmpty();

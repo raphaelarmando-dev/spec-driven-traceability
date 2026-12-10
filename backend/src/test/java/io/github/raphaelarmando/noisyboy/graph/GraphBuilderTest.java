@@ -21,7 +21,7 @@ class GraphBuilderTest {
 						task("TASK-001", List.of(), List.of(), List.of())),
 				List.of());
 
-		Graph graph = GraphBuilder.build(specs, List.of());
+		Graph graph = GraphBuilder.build(specs, List.of(), List.of());
 
 		assertThat(graph.nodes()).extracting(Node::id)
 			.containsExactly("REQ-001", "REQ-001/AC-1", "REQ-001/AC-2", "REQ-001/AC-10", "REQ-002", "TASK-001",
@@ -38,7 +38,7 @@ class GraphBuilderTest {
 						task("TASK-002", List.of(), List.of(), List.of("TASK-001"))),
 				List.of());
 
-		Graph graph = GraphBuilder.build(specs, List.of());
+		Graph graph = GraphBuilder.build(specs, List.of(), List.of());
 
 		assertThat(graph.edges()).containsExactly(new Edge("REQ-001", "REQ-001/AC-1", EdgeType.HAS_CRITERION),
 				new Edge("REQ-002", "REQ-001", EdgeType.DEPENDS_ON),
@@ -55,7 +55,7 @@ class GraphBuilderTest {
 						List.of())),
 				List.of());
 
-		Graph graph = GraphBuilder.build(specs, List.of());
+		Graph graph = GraphBuilder.build(specs, List.of(), List.of());
 
 		assertThat(graph.edges()).containsExactly(new Edge("REQ-001", "REQ-001/AC-1", EdgeType.HAS_CRITERION),
 				new Edge("TASK-001", "REQ-001", EdgeType.IMPLEMENTS));
