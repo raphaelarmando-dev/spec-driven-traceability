@@ -2,7 +2,7 @@
 id: REQ-007
 title: Tela de rastreabilidade
 type: functional
-status: approved
+status: implemented
 priority: should
 milestone: M1
 depends_on: [REQ-004, REQ-002]

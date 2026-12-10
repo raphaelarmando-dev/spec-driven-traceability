@@ -1,7 +1,7 @@
 ---
 id: TASK-016
 title: API e tela de rastreabilidade
-status: doing
+status: done
 implements: [REQ-007]
 covers: [REQ-007/AC-1, REQ-007/AC-2, REQ-007/AC-3]
 depends_on: [TASK-012]
@@ -25,4 +25,4 @@ O app mostra a rastreabilidade numa árvore por requisito, alimentada pela API `
 
 ## Definição de pronto
 
-- [ ] Merge na `main` com `Refs: TASK-016`.
+- [x] Merge na `main` com `Refs: TASK-016`.
