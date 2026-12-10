@@ -1,7 +1,7 @@
 ---
 id: TASK-014
 title: Ligação com os testes pelos marcadores
-status: doing
+status: done
 implements: [REQ-005]
 covers: [REQ-005/AC-1, REQ-005/AC-2, REQ-005/AC-3]
 depends_on: [TASK-012]
@@ -26,4 +26,4 @@ O grafo ganha nós de teste, ligados aos critérios pelos marcadores, e o estado
 
 ## Definição de pronto
 
-- [ ] Merge na `main` com `Refs: TASK-014`.
+- [x] Merge na `main` com `Refs: TASK-014`.

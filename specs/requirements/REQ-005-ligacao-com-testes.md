@@ -2,7 +2,7 @@
 id: REQ-005
 title: Ligação dos critérios de aceite com os testes
 type: functional
-status: approved
+status: implemented
 priority: must
 milestone: M1
 depends_on: [REQ-004]
