@@ -1,7 +1,7 @@
 ---
 id: TASK-014
 title: Ligação com os testes pelos marcadores
-status: todo
+status: doing
 implements: [REQ-005]
 covers: [REQ-005/AC-1, REQ-005/AC-2, REQ-005/AC-3]
 depends_on: [TASK-012]

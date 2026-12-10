@@ -9,6 +9,8 @@ public enum EdgeType {
 	IMPLEMENTS("implements"),
 	// tarefa -> critério
 	COVERS("covers"),
+	// critério -> teste
+	TESTED_BY("tested_by"),
 	// requisito -> requisito ou tarefa -> tarefa
 	DEPENDS_ON("depends_on");
 

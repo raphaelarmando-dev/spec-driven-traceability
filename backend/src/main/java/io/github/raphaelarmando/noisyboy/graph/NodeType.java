@@ -3,7 +3,7 @@ package io.github.raphaelarmando.noisyboy.graph;
 // Tipos de nó do grafo, com o nome usado no JSON
 public enum NodeType {
 
-	REQUIREMENT("requirement"), CRITERION("criterion"), TASK("task");
+	REQUIREMENT("requirement"), CRITERION("criterion"), TASK("task"), TEST("test");
 
 	private final String value;
 

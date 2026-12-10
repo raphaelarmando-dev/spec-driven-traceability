@@ -28,7 +28,7 @@ class GraphJsonTest {
 			task("TASK-003", List.of("REQ-003"), List.of("REQ-003/AC-1"), List.of("TASK-002")));
 
 	private static String json(List<Requirement> requirements, List<Task> tasks) {
-		return GraphJson.write(GraphBuilder.build(new SpecSet(requirements, tasks, List.of())));
+		return GraphJson.write(GraphBuilder.build(new SpecSet(requirements, tasks, List.of()), List.of()));
 	}
 
 	@Test
@@ -61,7 +61,7 @@ class GraphJsonTest {
 		assertThat(requirement.path("file").stringValue()).isEqualTo("specs/requirements/REQ-001-x.md");
 
 		JsonNode criterion = nodes.get(1);
-		assertThat(criterion.propertyNames()).containsExactly("id", "type", "text");
+		assertThat(criterion.propertyNames()).containsExactly("id", "type", "text", "covered");
 		assertThat(criterion.path("id").stringValue()).isEqualTo("REQ-001/AC-1");
 	}
 
