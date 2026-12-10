@@ -3,9 +3,14 @@ package io.github.raphaelarmando.noisyboy.cli;
 import java.io.PrintStream;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import io.github.raphaelarmando.noisyboy.graph.GraphBuilder;
 import io.github.raphaelarmando.noisyboy.graph.GraphJson;
+import io.github.raphaelarmando.noisyboy.marker.MarkerSet;
+import io.github.raphaelarmando.noisyboy.marker.TestMarkerReader;
+import io.github.raphaelarmando.noisyboy.spec.Criterion;
 import io.github.raphaelarmando.noisyboy.spec.SpecReader;
 import io.github.raphaelarmando.noisyboy.spec.SpecSet;
 
@@ -47,9 +52,24 @@ public final class GraphCommand {
 			return SPEC_ERRORS;
 		}
 
-		out.print(GraphJson.write(GraphBuilder.build(specs)));
+		// Os testes só são lidos com as specs certas, senão todo marcador pareceria errado
+		MarkerSet tests = new TestMarkerReader().read(folder, criterionIds(specs));
+		if (tests.hasErrors()) {
+			tests.errors().forEach(err::println);
+			return SPEC_ERRORS;
+		}
+
+		out.print(GraphJson.write(GraphBuilder.build(specs, tests.markers())));
 		out.print('\n');
 		return OK;
+	}
+
+	private static Set<String> criterionIds(SpecSet specs) {
+		return specs.requirements()
+			.stream()
+			.flatMap(requirement -> requirement.criteria().stream())
+			.map(Criterion::fullId)
+			.collect(Collectors.toSet());
 	}
 
 }

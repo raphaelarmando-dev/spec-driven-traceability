@@ -22,12 +22,12 @@ The repository is named `spec-driven-traceability`; **Noisy Boy** is the name of
 
 Pre-alpha, milestone M1 (the graph) in progress. Today the project has:
 
-- a `graph` command that reads the specs of a repository and prints the traceability graph as JSON;
+- a `graph` command that reads the specs of a repository and prints the traceability graph as JSON, including which tests prove each acceptance criterion;
 - a Spring Boot backend with a status endpoint (`GET /api/status`);
 - a React frontend with the Noisy Boy home screen, served by the backend from a single jar;
 - tests for both sides, local git hooks, and a CI that lints, scans for secrets, builds and tests every push.
 
-The graph does not link code and tests yet, there is no graph view, and the drift check is **not built yet**.
+The graph does not link code yet, there is no graph view, and the drift check is **not built yet**.
 
 ## How it will work
 

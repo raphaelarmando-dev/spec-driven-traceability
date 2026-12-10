@@ -40,6 +40,9 @@ public final class GraphJson {
 			putIfPresent(json, "status", node.status());
 			putIfPresent(json, "file", node.file());
 			putIfPresent(json, "text", node.text());
+			if (node.covered() != null) {
+				json.put("covered", node.covered().booleanValue());
+			}
 		}
 
 		ArrayNode edges = root.putArray("edges");

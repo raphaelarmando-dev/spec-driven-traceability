@@ -6,7 +6,7 @@ Instructions for AI coding agents (and humans) working on this repository.
 
 **spec-driven-traceability** (internal codename: *Noisy Boy*) is a local desktop tool for spec-driven development. It reads requirements and tasks written in Markdown inside a git repository, builds a traceability graph (requirement → task → code → test) and warns when code changed after its spec (drift).
 
-- Status: pre-alpha. Milestone M0 (project base) is done: backend, frontend, single jar, git hooks, CI, README and community files. Milestone M1 (traceability graph) is in progress: the `graph` command prints the specs as a graph in a versioned JSON format; linking tests and code, and the graph view, are next.
+- Status: pre-alpha. Milestone M0 (project base) is done: backend, frontend, single jar, git hooks, CI, README and community files. Milestone M1 (traceability graph) is in progress: the `graph` command prints the specs as a graph in a versioned JSON format; tests are linked to acceptance criteria; linking code, and the graph view, are next.
 - Source of truth: Markdown files in git. No database; the index lives in memory.
 - A future integration with an agent orchestrator will use a JSON contract. Keep that door open, but do not build it yet.
 
@@ -26,7 +26,7 @@ Update this section whenever the layout changes.
 README.md, CONTRIBUTING.md, SECURITY.md  public project docs
 docs/images/       images used by the README
 specs/              requirements and tasks (see specs/README.md)
-backend/            Spring Boot application; `spec` reads specs/, `graph` builds the graph and its JSON, `cli` is the command line (all pure Java, no Spring)
+backend/            Spring Boot application; `spec` reads specs/, `marker` finds the criterion IDs in tests, `graph` builds the graph and its JSON, `cli` is the command line (all pure Java, no Spring)
 frontend/           React application
 .githooks/          local git hooks: pre-commit and pre-push (see "Git hooks")
 .github/workflows/  CI (ci.yml: secret scan, lint, build, tests) and, later, release pipelines

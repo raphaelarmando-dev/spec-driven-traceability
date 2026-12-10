@@ -5,12 +5,16 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
+import io.github.raphaelarmando.noisyboy.marker.TestMarker;
 import io.github.raphaelarmando.noisyboy.spec.Criterion;
 import io.github.raphaelarmando.noisyboy.spec.Requirement;
 import io.github.raphaelarmando.noisyboy.spec.SpecSet;
 import io.github.raphaelarmando.noisyboy.spec.Task;
+import io.github.raphaelarmando.noisyboy.spec.TaskStatus;
 
 // Monta o grafo a partir das specs lidas. A ordem do resultado não depende da ordem da entrada,
 // para a mesma entrada gerar sempre o mesmo JSON.
@@ -23,14 +27,14 @@ public final class GraphBuilder {
 	private GraphBuilder() {
 	}
 
-	public static Graph build(SpecSet specs) {
+	public static Graph build(SpecSet specs, List<TestMarker> markers) {
 		List<Requirement> requirements = specs.requirements()
 			.stream()
 			.sorted(Comparator.comparing(Requirement::id))
 			.toList();
 		List<Task> tasks = specs.tasks().stream().sorted(Comparator.comparing(Task::id)).toList();
 
-		// Nós: cada requisito seguido dos seus critérios, depois as tarefas
+		// Nós: cada requisito seguido dos seus critérios, depois as tarefas e por fim os testes
 		List<Node> nodes = new ArrayList<>();
 		for (Requirement requirement : requirements) {
 			nodes.add(Node.spec(requirement.id(), NodeType.REQUIREMENT, requirement.title(),
@@ -38,11 +42,17 @@ public final class GraphBuilder {
 			requirement.criteria()
 				.stream()
 				.sorted(CRITERION_ORDER)
-				.forEach(criterion -> nodes.add(Node.criterion(criterion.fullId(), criterion.text())));
+				.forEach(criterion -> nodes.add(
+						Node.criterion(criterion.fullId(), criterion.text(), isCovered(criterion.fullId(), tasks))));
 		}
 		for (Task task : tasks) {
 			nodes.add(Node.spec(task.id(), NodeType.TASK, task.title(), task.status().value(), slashes(task.file())));
 		}
+		// Um nó por teste, mesmo que ele prove vários critérios
+		Map<String, Node> tests = new TreeMap<>();
+		markers.forEach(marker -> tests.put(testId(marker),
+				Node.test(testId(marker), marker.testName(), marker.file())));
+		nodes.addAll(tests.values());
 
 		// Arestas: só entre nós que existem. Referência quebrada já é erro de leitura, não vira aresta solta.
 		Set<String> nodeIds = new HashSet<>();
@@ -59,12 +69,29 @@ public final class GraphBuilder {
 			task.dependsOn().forEach(ref -> edges.add(new Edge(task.id(), ref, EdgeType.DEPENDS_ON)));
 		}
 
+		markers.forEach(
+				marker -> edges.add(new Edge(marker.criterionId(), testId(marker), EdgeType.TESTED_BY)));
+
 		List<Edge> validEdges = edges.stream()
-			.filter(edge -> nodeIds.contains(edge.to()))
+			.filter(edge -> nodeIds.contains(edge.from()) && nodeIds.contains(edge.to()))
 			.distinct()
 			.sorted(Edge.ORDER)
 			.toList();
 		return new Graph(Graph.SCHEMA_VERSION, nodes, validEdges);
+	}
+
+	// Regra do specs/README.md: coberto quando todas as tarefas que listam o critério estão done.
+	// Tarefa cancelada não conta; critério que nenhuma tarefa lista não está coberto.
+	private static boolean isCovered(String criterionId, List<Task> tasks) {
+		List<Task> listing = tasks.stream()
+			.filter(task -> task.covers().contains(criterionId))
+			.filter(task -> task.status() != TaskStatus.CANCELLED)
+			.toList();
+		return !listing.isEmpty() && listing.stream().allMatch(task -> task.status() == TaskStatus.DONE);
+	}
+
+	private static String testId(TestMarker marker) {
+		return marker.file() + "#" + marker.testName();
 	}
 
 	// Caminho com "/" em qualquer sistema, para o JSON ser igual no Windows e no Linux
