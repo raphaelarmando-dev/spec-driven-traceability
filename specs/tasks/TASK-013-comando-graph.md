@@ -1,7 +1,7 @@
 ---
 id: TASK-013
 title: Comando graph na linha de comando
-status: todo
+status: doing
 implements: [REQ-004]
 covers: [REQ-004/AC-1, REQ-004/AC-3]
 depends_on: [TASK-012]
