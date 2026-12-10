@@ -1,0 +1,268 @@
+import { useEffect, useMemo, useState } from 'react'
+import { buildTree, summarize, type TreeEntry } from './tree.ts'
+import type { GraphNode, TraceGraph } from './types.ts'
+
+type Load =
+  | { state: 'loading' }
+  | { state: 'ready'; graph: TraceGraph }
+  | { state: 'failed'; errors: string[] }
+
+interface Props {
+  onBack: () => void
+}
+
+// Tela de rastreabilidade: busca GET /api/graph e mostra uma árvore por requisito, como o "tree" do terminal
+function TraceView({ onBack }: Props) {
+  const [load, setLoad] = useState<Load>({ state: 'loading' })
+  const [selected, setSelected] = useState<GraphNode | null>(null)
+  // Itens abertos, pelo caminho na árvore: a mesma tarefa pode aparecer sob vários critérios
+  const [open, setOpen] = useState<Set<string>>(new Set())
+
+  useEffect(() => {
+    let active = true
+    fetchGraph().then((result) => {
+      if (active) setLoad(result)
+    })
+    // Ignora a resposta se a tela fechou antes dela chegar
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const tree = useMemo(() => (load.state === 'ready' ? buildTree(load.graph) : []), [load])
+
+  const toggle = (path: string) =>
+    setOpen((current) => {
+      const next = new Set(current)
+      if (next.has(path)) next.delete(path)
+      else next.add(path)
+      return next
+    })
+
+  return (
+    <main className="terminal">
+      <header className="terminal__bar">
+        <button type="button" className="terminal__button" onClick={onBack}>
+          [esc] home
+        </button>
+        <h1 className="terminal__title">Traceability</h1>
+      </header>
+
+      <section className="terminal__screen">
+        <p className="terminal__prompt">
+          &gt; noisy-boy graph .
+          <span className="terminal__cursor" aria-hidden="true">
+            █
+          </span>
+        </p>
+
+        {load.state === 'loading' && <p className="terminal__dim">reading specs, tests and git history…</p>}
+
+        {load.state === 'failed' && (
+          <div role="alert" className="terminal__errors">
+            <p>error: the graph could not be built</p>
+            <ul>
+              {load.errors.map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {load.state === 'ready' && (
+          <>
+            <SummaryLine graph={load.graph} />
+            <ul className="tree" aria-label="Traceability tree">
+              {tree.map((entry, index) => (
+                <TreeLine
+                  key={entry.node.id}
+                  entry={entry}
+                  path={entry.node.id}
+                  prefix=""
+                  last={index === tree.length - 1}
+                  root
+                  open={open}
+                  onToggle={toggle}
+                  onSelect={setSelected}
+                  selected={selected}
+                />
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      {selected && <Details node={selected} onClose={() => setSelected(null)} />}
+    </main>
+  )
+}
+
+function SummaryLine({ graph }: { graph: TraceGraph }) {
+  const s = summarize(graph)
+  return (
+    <p className="terminal__dim">
+      {s.requirements} requirements · {s.tasks} tasks · {s.tests} tests · {s.files} files · {s.covered}/
+      {s.criteria} criteria covered
+    </p>
+  )
+}
+
+interface LineProps {
+  entry: TreeEntry
+  path: string
+  prefix: string
+  last: boolean
+  root?: boolean
+  open: Set<string>
+  onToggle: (path: string) => void
+  onSelect: (node: GraphNode) => void
+  selected: GraphNode | null
+}
+
+// Uma linha da árvore com os traços do "tree" (├─ └─ │) e, abaixo, os filhos quando aberta
+function TreeLine({ entry, path, prefix, last, root, open, onToggle, onSelect, selected }: LineProps) {
+  const { node, children } = entry
+  const expanded = open.has(path)
+  const branch = root ? '' : last ? '└─ ' : '├─ '
+  const childPrefix = root ? '' : prefix + (last ? '   ' : '│  ')
+
+  return (
+    <li>
+      <div className={`tree__line tree__line--${node.type}`}>
+        <span className="tree__prefix" aria-hidden="true">
+          {prefix}
+          {branch}
+        </span>
+        {children.length > 0 ? (
+          <button
+            type="button"
+            className="tree__toggle"
+            aria-expanded={expanded}
+            aria-label={`${expanded ? 'Collapse' : 'Expand'} ${node.id}`}
+            onClick={() => onToggle(path)}
+          >
+            {expanded ? '[-]' : '[+]'}
+          </button>
+        ) : (
+          <span className="tree__toggle" aria-hidden="true">
+            {'   '}
+          </span>
+        )}
+        <button
+          type="button"
+          className="tree__item"
+          aria-pressed={selected?.id === node.id}
+          onClick={() => onSelect(node)}
+        >
+          <Label node={node} />
+        </button>
+      </div>
+      {expanded && (
+        <ul className="tree">
+          {children.map((child, index) => (
+            <TreeLine
+              key={child.node.id}
+              entry={child}
+              path={`${path}>${child.node.id}`}
+              prefix={childPrefix}
+              last={index === children.length - 1}
+              open={open}
+              onToggle={onToggle}
+              onSelect={onSelect}
+              selected={selected}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  )
+}
+
+// Texto de cada tipo de item, em colunas curtas como num terminal
+function Label({ node }: { node: GraphNode }) {
+  switch (node.type) {
+    case 'requirement':
+      return (
+        <>
+          <strong>{node.id}</strong> {node.title} <span className="tree__status">[{node.status}]</span>
+        </>
+      )
+    case 'criterion':
+      return (
+        <>
+          <span className={node.covered ? 'tree__covered' : 'tree__missing'}>{node.covered ? '[x]' : '[ ]'}</span>{' '}
+          {node.id.slice(node.id.indexOf('/') + 1)} {node.text}
+        </>
+      )
+    case 'task':
+      return (
+        <>
+          <span className="tree__kind">task</span> {node.id} {node.title}{' '}
+          <span className="tree__status">[{node.status}]</span>
+        </>
+      )
+    case 'test':
+      return (
+        <>
+          <span className="tree__kind">test</span> {node.title}
+        </>
+      )
+    case 'file':
+      return (
+        <>
+          <span className="tree__kind">file</span> {node.id}
+        </>
+      )
+  }
+}
+
+function Details({ node, onClose }: { node: GraphNode; onClose: () => void }) {
+  const rows: [string, string | undefined][] = [
+    ['id', node.id],
+    ['type', node.type],
+    ['title', node.title],
+    ['text', node.text],
+    ['status', node.status],
+    ['covered', node.covered === undefined ? undefined : node.covered ? 'yes' : 'no'],
+    ['file', node.file],
+  ]
+  return (
+    <aside className="details" aria-label="Item details">
+      <div className="details__head">
+        <span>── details ──</span>
+        <button type="button" className="terminal__button" onClick={onClose} aria-label="Close details">
+          [x]
+        </button>
+      </div>
+      <dl>
+        {rows
+          .filter(([, value]) => value !== undefined)
+          .map(([name, value]) => (
+            <div key={name} className="details__row">
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+      </dl>
+    </aside>
+  )
+}
+
+async function fetchGraph(): Promise<Load> {
+  try {
+    const response = await fetch('/api/graph')
+    if (response.ok) {
+      return { state: 'ready', graph: (await response.json()) as TraceGraph }
+    }
+    // 422: as specs têm erros, e a API lista quais são
+    if (response.status === 422) {
+      const body = (await response.json()) as { errors: string[] }
+      return { state: 'failed', errors: body.errors }
+    }
+    return { state: 'failed', errors: [`the server answered ${response.status}`] }
+  } catch {
+    return { state: 'failed', errors: ['the server could not be reached'] }
+  }
+}
+
+export default TraceView

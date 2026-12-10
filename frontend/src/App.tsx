@@ -1,5 +1,14 @@
-// Tela inicial provisória até o grafo do M1
+import { useState } from 'react'
+import TraceView from './graph/TraceView.tsx'
+
+// Duas telas, trocadas por estado; uma biblioteca de rotas só entra quando houver mais telas
 function App() {
+  const [screen, setScreen] = useState<'home' | 'graph'>('home')
+
+  if (screen === 'graph') {
+    return <TraceView onBack={() => setScreen('home')} />
+  }
+
   return (
     <main className="home">
       <div className="home__stroke home__stroke--top" />
@@ -18,6 +27,9 @@ function App() {
           ノイジーボーイ
         </p>
         <p className="tagline">Spec-driven traceability</p>
+        <button type="button" className="led-button" onClick={() => setScreen('graph')}>
+          Graph
+        </button>
       </section>
     </main>
   )

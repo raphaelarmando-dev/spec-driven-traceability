@@ -11,6 +11,17 @@
   --nb-text: #eef0ff;
   --nb-text-muted: #b9bde6;
 
+  /* Terminal azul (REQ-002, decisão de 2026-12-10); a tela inicial migra na TASK-017 */
+  --term-bg: #040b16;
+  --term-panel: #081a30;
+  --term-fg: #38c6ff;
+  --term-fg-dim: #4a8fd4;
+  --term-accent: #a6ecff;
+  --term-glow: rgb(56 198 255 / 40%);
+  --term-grid: rgb(56 198 255 / 6%);
+  --term-warn: #ff5c8a;
+  --term-font: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+
   color-scheme: dark;
   font-family: system-ui, sans-serif;
   color: var(--nb-text);
@@ -138,6 +149,11 @@ body {
   .katakana {
     animation: led-flicker 6s steps(1) infinite;
   }
+
+  /* Cursor da tela de rastreabilidade */
+  .terminal__cursor {
+    animation: cursor-blink 1.1s steps(1) infinite;
+  }
 }
 
 @keyframes led-flicker {
@@ -152,4 +168,210 @@ body {
     font-size: min(2.25rem, 11vh);
     opacity: 0.85;
   }
+}
+
+/* Botão em amarelo LED (abre a tela do grafo) */
+.led-button {
+  margin-top: 2rem;
+  padding: 0.6rem 1.6rem;
+  font-family: "Audiowide", system-ui, sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nb-navy-950);
+  background: var(--nb-led);
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 0 14px var(--nb-led-glow);
+  cursor: pointer;
+}
+
+.led-button:hover,
+.led-button:focus-visible {
+  box-shadow: 0 0 4px var(--nb-led), 0 0 24px var(--nb-led-glow);
+  outline: 2px solid var(--nb-text);
+  outline-offset: 3px;
+}
+
+/* Tela de rastreabilidade: terminal azul */
+.terminal {
+  position: relative;
+  min-height: 100vh;
+  font-family: var(--term-font);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--term-fg);
+  background:
+    linear-gradient(var(--term-grid) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, var(--term-grid) 1px, transparent 1px) 0 0 / 24px 100%,
+    radial-gradient(ellipse at 50% 0%, rgb(56 198 255 / 10%), transparent 60%),
+    var(--term-bg);
+  text-shadow: 0 0 6px var(--term-glow);
+}
+
+/* Linhas de varredura bem discretas, por cima de tudo e sem pegar clique */
+.terminal::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 18%) 0 1px, transparent 1px 3px);
+}
+
+.terminal__bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--term-fg-dim);
+}
+
+.terminal__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.terminal__button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-shadow: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.terminal__button:hover,
+.terminal__button:focus-visible,
+.tree__toggle:focus-visible,
+.tree__item:hover,
+.tree__item:focus-visible {
+  color: var(--term-bg);
+  background: var(--term-fg);
+  outline: none;
+  text-shadow: none;
+}
+
+.terminal__screen {
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.terminal__prompt {
+  margin: 0;
+  color: var(--term-accent);
+}
+
+/* Cursor de terminal; a animação fica no bloco de prefers-reduced-motion, lá em cima */
+.terminal__cursor {
+  margin-left: 0.25ch;
+}
+
+@keyframes cursor-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.terminal__dim {
+  margin: 0 0 1rem;
+  color: var(--term-fg-dim);
+}
+
+.terminal__errors {
+  color: var(--term-warn);
+}
+
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree__line {
+  display: flex;
+  align-items: baseline;
+  white-space: pre;
+}
+
+.tree__prefix,
+.tree__kind,
+.tree__status {
+  color: var(--term-fg-dim);
+}
+
+.tree__toggle,
+.tree__item {
+  padding: 0 0.25ch;
+  font: inherit;
+  color: inherit;
+  text-shadow: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.tree__item {
+  text-align: left;
+  white-space: pre;
+}
+
+.tree__item[aria-pressed="true"] {
+  text-decoration: underline;
+}
+
+.tree__line--requirement {
+  margin-top: 0.35rem;
+}
+
+.tree__line--requirement strong,
+.terminal__title {
+  color: var(--term-accent);
+}
+
+.tree__covered {
+  color: var(--term-fg);
+}
+
+.tree__missing {
+  color: var(--term-warn);
+}
+
+/* Painel de detalhes: uma caixa à direita, como uma janela de terminal */
+.details {
+  position: fixed;
+  top: 3.5rem;
+  right: 1rem;
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 0.75rem 1rem;
+  background: var(--term-panel);
+  border: 1px solid var(--term-fg);
+  box-shadow: 0 0 16px var(--term-glow);
+}
+
+.details__head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.details dl {
+  margin: 0;
+}
+
+.details__row {
+  display: grid;
+  grid-template-columns: 7ch 1fr;
+  gap: 1ch;
+}
+
+.details dt {
+  color: var(--term-fg-dim);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }

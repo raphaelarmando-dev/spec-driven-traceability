@@ -23,11 +23,12 @@ The repository is named `spec-driven-traceability`; **Noisy Boy** is the name of
 Pre-alpha, milestone M1 (the graph) in progress. Today the project has:
 
 - a `graph` command that reads the specs of a repository and prints the traceability graph as JSON, including which tests prove each acceptance criterion and which files each task changed;
-- a Spring Boot backend with a status endpoint (`GET /api/status`);
+- a traceability screen in the app: a tree per requirement, like `tree` in a terminal, showing which criteria are covered and the tasks, tests and files behind each one;
+- a Spring Boot backend with the same graph at `GET /api/graph` and a status endpoint (`GET /api/status`);
 - a React frontend with the Noisy Boy home screen, served by the backend from a single jar;
 - tests for both sides, local git hooks, and a CI that lints, scans for secrets, builds and tests every push.
 
-There is no graph view yet, and the drift check is **not built yet**.
+The drift check is **not built yet**.
 
 ## How it will work
 
@@ -60,7 +61,9 @@ cd backend
 java -jar target/noisy-boy-0.1.0-SNAPSHOT.jar
 ```
 
-Then open http://localhost:8080. On Windows, use `mvnw.cmd` instead of `./mvnw`.
+Then open http://localhost:8080 and click **Graph** to see the traceability tree. On Windows, use `mvnw.cmd` instead of `./mvnw`.
+
+The app shows the repository of the folder it was started from. To show another one, add `--noisy-boy.repository=<folder>`.
 
 `./mvnw verify` downloads Node into `frontend/node/`, builds the frontend, runs the linters and every test, and packs everything into one jar.
 
@@ -96,7 +99,7 @@ git config core.hooksPath .githooks
 ## Roadmap
 
 - **M0, project base:** backend, frontend, single jar, hooks and CI. Done.
-- **M1, the graph:** specs become nodes and edges, first as JSON on the command line (done), then on screen.
+- **M1, the graph:** specs become nodes and edges, first as JSON on the command line, then on screen. Done.
 - **M2, the check:** a `check` command, a Docker image and a GitHub Action to fail a build on drift.
 
 ## Contributing and security

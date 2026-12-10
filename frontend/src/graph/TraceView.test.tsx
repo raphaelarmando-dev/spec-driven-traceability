@@ -1,0 +1,83 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import TraceView from './TraceView.tsx'
+import type { TraceGraph } from './types.ts'
+
+const graph: TraceGraph = {
+  schemaVersion: 1,
+  nodes: [
+    {
+      id: 'REQ-001',
+      type: 'requirement',
+      title: 'Read the specs',
+      status: 'approved',
+      file: 'specs/requirements/REQ-001-x.md',
+    },
+    { id: 'REQ-001/AC-1', type: 'criterion', text: 'Given specs, then a graph', covered: true },
+    { id: 'REQ-001/AC-2', type: 'criterion', text: 'Given errors, then a list', covered: false },
+    { id: 'TASK-001', type: 'task', title: 'Reader', status: 'done', file: 'specs/tasks/TASK-001-x.md' },
+    { id: 'src/ReaderTest.java#reads', type: 'test', title: 'reads', file: 'src/ReaderTest.java' },
+    { id: 'src/Reader.java', type: 'file', file: 'src/Reader.java' },
+  ],
+  edges: [
+    { from: 'REQ-001', to: 'REQ-001/AC-1', type: 'has_criterion' },
+    { from: 'REQ-001', to: 'REQ-001/AC-2', type: 'has_criterion' },
+    { from: 'REQ-001/AC-1', to: 'src/ReaderTest.java#reads', type: 'tested_by' },
+    { from: 'TASK-001', to: 'REQ-001/AC-1', type: 'covers' },
+    { from: 'TASK-001', to: 'src/Reader.java', type: 'changed' },
+  ],
+}
+
+function answer(status: number, body: unknown) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify(body), { status })),
+  )
+}
+
+const expand = (id: string) => fireEvent.click(screen.getByRole('button', { name: `Expand ${id}` }))
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('TraceView', () => {
+  it('[REQ-007/AC-1] shows each requirement with its criteria, coverage, tasks, tests and files', async () => {
+    answer(200, graph)
+    render(<TraceView onBack={() => {}} />)
+
+    await screen.findByText('1 requirements · 1 tasks · 1 tests · 1 files · 1/2 criteria covered')
+    expand('REQ-001')
+    expand('REQ-001/AC-1')
+    expand('TASK-001')
+
+    const tree = screen.getByRole('list', { name: 'Traceability tree' })
+    expect(within(tree).getByText('[x]')).toBeInTheDocument()
+    expect(within(tree).getByText('[ ]')).toBeInTheDocument()
+    expect(within(tree).getByRole('button', { name: /TASK-001 Reader/ })).toBeInTheDocument()
+    expect(within(tree).getByRole('button', { name: 'test reads' })).toBeInTheDocument()
+    expect(within(tree).getByRole('button', { name: 'file src/Reader.java' })).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledWith('/api/graph')
+  })
+
+  it('[REQ-007/AC-2] shows the id, title, status and file of the clicked item', async () => {
+    answer(200, graph)
+    render(<TraceView onBack={() => {}} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /REQ-001 Read the specs/ }))
+
+    const details = screen.getByRole('complementary', { name: 'Item details' })
+    expect(within(details).getByText('REQ-001')).toBeInTheDocument()
+    expect(within(details).getByText('Read the specs')).toBeInTheDocument()
+    expect(within(details).getByText('approved')).toBeInTheDocument()
+    expect(within(details).getByText('specs/requirements/REQ-001-x.md')).toBeInTheDocument()
+  })
+
+  it('[REQ-007/AC-1] lists the spec errors when the graph cannot be built', async () => {
+    answer(422, { errors: ['specs/tasks/TASK-001-x.md: unknown status'] })
+
+    render(<TraceView onBack={() => {}} />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('specs/tasks/TASK-001-x.md: unknown status')
+  })
+})

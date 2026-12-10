@@ -29,6 +29,17 @@ describe('REQ-002 visual identity', () => {
     }
   })
 
+  it('[REQ-002/AC-1] terminal text has at least 4.5:1 contrast on the terminal backgrounds', () => {
+    const tokens = readColorTokens(indexCss)
+
+    for (const text of ['--term-fg', '--term-fg-dim', '--term-accent', '--term-warn']) {
+      for (const background of ['--term-bg', '--term-panel']) {
+        const ratio = contrastRatio(tokens[text], tokens[background])
+        expect(ratio, `${text} on ${background}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
   it('[REQ-002/AC-2] screen readers get the title "Noisy Boy" and skip the Japanese text', () => {
     const { container } = render(<App />)
 
