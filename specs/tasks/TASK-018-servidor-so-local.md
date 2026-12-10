@@ -1,7 +1,7 @@
 ---
 id: TASK-018
 title: Servidor só aceita conexões locais
-status: todo
+status: done
 implements: [REQ-010]
 covers: [REQ-010/AC-5]
 depends_on: []
@@ -23,4 +23,4 @@ O servidor passa a escutar só em `127.0.0.1`. Hoje ele escuta em todas as inter
 
 ## Definição de pronto
 
-- [ ] Merge na `main` com `Refs: TASK-018`.
+- [x] Merge na `main` com `Refs: TASK-018`.

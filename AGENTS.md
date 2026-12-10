@@ -43,7 +43,7 @@ Run from the `backend/` folder (on Windows, use `mvnw.cmd` instead of `./mvnw`):
 | `./mvnw test` | Run the tests only (Spotless checks the Java formatting first) |
 | `./mvnw spotless:apply` | Fix Java formatting (imports, trailing whitespace, final newline) |
 | `./mvnw test -Dgroups='!integration' -Dskip.installnodenpm -Dskip.npm` | Run only the unit tests (what `pre-commit` runs): skips tests tagged `integration` and the Node steps |
-| `java -jar target/noisy-boy-<version>.jar` | Start the application (UI at http://localhost:8080, API under `/api`). It shows the repository of the current folder; `--noisy-boy.repository=<folder>` picks another |
+| `java -jar target/noisy-boy-<version>.jar` | Start the application (UI at http://localhost:8080, API under `/api`). It shows the repository of the current folder; `--noisy-boy.repository=<folder>` picks another. Listens on `127.0.0.1` only |
 | `java -jar target/noisy-boy-<version>.jar graph <folder>` | Print the traceability graph of a repository as JSON and exit (0 success, 1 spec errors, 2 wrong usage) |
 
 The Maven build downloads Node into `frontend/node/` (ignored by git) and copies `frontend/dist` into the jar.

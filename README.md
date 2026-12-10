@@ -65,6 +65,8 @@ Then open http://localhost:8080 and click **Graph** to see the traceability tree
 
 The app shows the repository of the folder it was started from. To show another one, add `--noisy-boy.repository=<folder>`.
 
+The server only accepts connections from your own machine, because the API exposes the content of your specs. To open it to your network, add `--server.address=0.0.0.0`.
+
 `./mvnw verify` downloads Node into `frontend/node/`, builds the frontend, runs the linters and every test, and packs everything into one jar.
 
 ### Print the graph
