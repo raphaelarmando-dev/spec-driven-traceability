@@ -1,7 +1,7 @@
 <h1 align="center">NOISY BOY</h1>
 
 <p align="center">
-  <img src="docs/images/home.png" alt="Noisy Boy home screen: the name in yellow LED lettering over a dark blue and violet background, with the Japanese words for specification, tracking and verification on the left" width="760">
+  <img src="docs/images/home.png" alt="Noisy Boy home screen: a sci-fi HUD in blue with a blueprint of the traceability chain (requirement, task, test, file), a radar, the name in yellow LED lettering and the live counts of the repository" width="760">
 </p>
 
 <p align="center">

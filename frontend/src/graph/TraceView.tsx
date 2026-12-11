@@ -184,27 +184,27 @@ function Label({ node }: { node: GraphNode }) {
     case 'requirement':
       return (
         <>
-          <strong>{node.id}</strong> {node.title} <span className="tree__status">[{node.status}]</span>
+          <strong>{node.id}</strong> <span className="tree__text">{node.title}</span> <span className="tree__status">[{node.status}]</span>
         </>
       )
     case 'criterion':
       return (
         <>
           <span className={node.covered ? 'tree__covered' : 'tree__missing'}>{node.covered ? '[x]' : '[ ]'}</span>{' '}
-          {node.id.slice(node.id.indexOf('/') + 1)} {node.text}
+          {node.id.slice(node.id.indexOf('/') + 1)} <span className="tree__text">{node.text}</span>
         </>
       )
     case 'task':
       return (
         <>
-          <span className="tree__kind">task</span> {node.id} {node.title}{' '}
+          <span className="tree__kind">task</span> {node.id} <span className="tree__text">{node.title}</span>{' '}
           <span className="tree__status">[{node.status}]</span>
         </>
       )
     case 'test':
       return (
         <>
-          <span className="tree__kind">test</span> {node.title}
+          <span className="tree__kind">test</span> <span className="tree__text">{node.title}</span>
         </>
       )
     case 'file':
@@ -240,7 +240,7 @@ function Details({ node, onClose }: { node: GraphNode; onClose: () => void }) {
           .map(([name, value]) => (
             <div key={name} className="details__row">
               <dt>{name}</dt>
-              <dd>{value}</dd>
+              <dd className={name === 'title' || name === 'text' ? 'details__text' : undefined}>{value}</dd>
             </div>
           ))}
       </dl>

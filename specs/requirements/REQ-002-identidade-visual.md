@@ -10,7 +10,7 @@ depends_on: [REQ-001]
 
 ## Contexto
 
-O Noisy Boy tem a cara de um terminal hacker e tecnológico: fundo azul quase preto com uma grade discreta, fonte monoespaçada, texto azul-ciano com leve brilho, linhas de varredura e cursor piscando. É uma ferramenta de trabalho, então a leitura vem antes do efeito. A identidade precisa ser consistente em todas as telas, legível e funcionar sem internet, porque a ferramenta é um app desktop.
+O Noisy Boy tem a cara de um terminal hacker e tecnológico: fundo azul quase preto com uma grade discreta, fonte monoespaçada, texto azul-ciano com leve brilho, linhas de varredura e cursor piscando. O texto escrito (nome, títulos e critérios) fica em amarelo LED, e os IDs ficam em azul. A tela inicial é um painel HUD de ficção científica: moldura com cantos cortados, grade hexagonal, coluna de dados, radar e uma prancha técnica (blueprint) da cadeia de rastreabilidade, com os números reais do repositório. É uma ferramenta de trabalho, então a leitura vem antes do efeito. A identidade precisa ser consistente em todas as telas, legível e funcionar sem internet, porque a ferramenta é um app desktop.
 
 Decisão de 2026-12-10: substitui a identidade anterior (azul-marinho, pinceladas violeta, kanji em amarelo LED), que ficou com cara de videogame. O âmbar foi descartado na mesma data: lembrava demais o projeto Twin Cities.
 

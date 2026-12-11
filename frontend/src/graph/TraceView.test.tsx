@@ -60,6 +60,18 @@ describe('TraceView', () => {
     expect(fetch).toHaveBeenCalledWith('/api/graph')
   })
 
+  it('[REQ-002/AC-1] written text uses the LED style and the IDs do not', async () => {
+    answer(200, graph)
+    render(<TraceView onBack={() => {}} />)
+
+    await screen.findByText('Read the specs')
+    expand('REQ-001')
+
+    expect(screen.getByText('Read the specs')).toHaveClass('tree__text')
+    expect(screen.getByText('Given specs, then a graph')).toHaveClass('tree__text')
+    expect(screen.getByText('REQ-001')).not.toHaveClass('tree__text')
+  })
+
   it('[REQ-007/AC-2] shows the id, title, status and file of the clicked item', async () => {
     answer(200, graph)
     render(<TraceView onBack={() => {}} />)

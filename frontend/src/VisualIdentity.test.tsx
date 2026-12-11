@@ -4,7 +4,6 @@ import App from './App'
 import { contrastRatio, readColorTokens } from './test/contrast'
 import indexCss from './index.css?raw'
 import indexHtml from '../index.html?raw'
-import fontCss from '@fontsource/audiowide/latin-400.css?raw'
 
 // Todos os arquivos do app, como texto (os testes e seus auxiliares ficam de fora)
 const sourceFiles = import.meta.glob<string>(['./**/*', '!./**/*.test.*', '!./test/**'], {
@@ -16,23 +15,10 @@ const sourceFiles = import.meta.glob<string>(['./**/*', '!./**/*.test.*', '!./te
 const japanese = /[぀-ヿ一-鿿]/
 
 describe('REQ-002 visual identity', () => {
-  it('[REQ-002/AC-1] reading text has at least 4.5:1 contrast on every background token', () => {
-    const tokens = readColorTokens(indexCss)
-    const texts = ['--nb-text', '--nb-text-muted', '--nb-led']
-    const backgrounds = ['--nb-navy-950', '--nb-navy-800']
-
-    for (const text of texts) {
-      for (const background of backgrounds) {
-        const ratio = contrastRatio(tokens[text], tokens[background])
-        expect(ratio, `${text} on ${background}`).toBeGreaterThanOrEqual(4.5)
-      }
-    }
-  })
-
   it('[REQ-002/AC-1] terminal text has at least 4.5:1 contrast on the terminal backgrounds', () => {
     const tokens = readColorTokens(indexCss)
 
-    for (const text of ['--term-fg', '--term-fg-dim', '--term-accent', '--term-warn']) {
+    for (const text of ['--term-fg', '--term-fg-dim', '--term-accent', '--term-warn', '--term-led']) {
       for (const background of ['--term-bg', '--term-panel']) {
         const ratio = contrastRatio(tokens[text], tokens[background])
         expect(ratio, `${text} on ${background}`).toBeGreaterThanOrEqual(4.5)
@@ -56,6 +42,15 @@ describe('REQ-002 visual identity', () => {
         expect(node.parentElement?.closest('[aria-hidden="true"]')).not.toBeNull()
       }
     }
+  })
+
+  it('[REQ-002/AC-2] the HUD decorations are hidden from screen readers', () => {
+    const { container } = render(<App />)
+
+    for (const selector of ['svg.blueprint', 'svg.radar', '.hud__stream', '.hud__top', '.hud__slot']) {
+      expect(container.querySelector(selector), selector).toHaveAttribute('aria-hidden', 'true')
+    }
+    expect(screen.getByRole('button', { name: 'Graph' })).toBeInTheDocument()
   })
 
   it('[REQ-002/AC-4] animations exist only inside the prefers-reduced-motion: no-preference block', () => {
@@ -82,7 +77,6 @@ describe('REQ-002 visual identity', () => {
   it('[REQ-002/AC-5] nothing is loaded from external servers', () => {
     const files: Record<string, string> = {
       'index.html': indexHtml,
-      '@fontsource/audiowide/latin-400.css': fontCss,
       ...sourceFiles,
     }
     const external = [
