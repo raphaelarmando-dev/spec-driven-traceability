@@ -2,7 +2,7 @@
 id: REQ-002
 title: Identidade visual da interface
 type: non-functional
-status: approved
+status: implemented
 priority: should
 milestone: M0
 depends_on: [REQ-001]

@@ -1,7 +1,7 @@
 ---
 id: TASK-017
 title: Visual de terminal azul
-status: doing
+status: done
 implements: [REQ-002]
 covers: [REQ-002/AC-1, REQ-002/AC-2, REQ-002/AC-3, REQ-002/AC-4, REQ-002/AC-5]
 depends_on: [TASK-016]
@@ -33,4 +33,4 @@ No jar, a home HUD e a árvore aparecem no terminal azul com o texto em LED, e a
 
 ## Definição de pronto
 
-- [ ] Merge na `main` com `Refs: TASK-017`.
+- [x] Merge na `main` com `Refs: TASK-017`.
