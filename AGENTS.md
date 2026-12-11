@@ -6,7 +6,7 @@ Instructions for AI coding agents (and humans) working on this repository.
 
 **spec-driven-traceability** (internal codename: *Noisy Boy*) is a local desktop tool for spec-driven development. It reads requirements and tasks written in Markdown inside a git repository, builds a traceability graph (requirement → task → code → test) and warns when code changed after its spec (drift).
 
-- Status: pre-alpha. Milestone M0 (project base) is done: backend, frontend, single jar, git hooks, CI, README and community files. Milestone M1 (traceability graph) is in progress: the `graph` command prints the specs as a graph in a versioned JSON format; tests are linked to acceptance criteria and files to tasks (through the git history); the app shows it as a tree per requirement (`GET /api/graph`). The UI is moving to a blue hacker terminal look (REQ-002, TASK-017).
+- Status: pre-alpha. Milestone M0 (project base) is done: backend, frontend, single jar, git hooks, CI, README and community files. Milestone M1 (traceability graph) is in progress: the `graph` command prints the specs as a graph in a versioned JSON format; tests are linked to acceptance criteria and files to tasks (through the git history); the app shows it as a tree per requirement (`GET /api/graph`). The UI has a blue HUD look: a home screen with live repository counts and the traceability tree (REQ-002).
 - Source of truth: Markdown files in git. No database; the index lives in memory.
 - AI stays out of the tool: Noisy Boy is the source of truth and the checker. An agent orchestrator (M3) talks to it through a versioned JSON contract (REQ-010). Do not add AI model calls or API keys.
 
@@ -27,7 +27,7 @@ README.md, CONTRIBUTING.md, SECURITY.md  public project docs
 docs/images/       images used by the README
 specs/              requirements and tasks (see specs/README.md)
 backend/            Spring Boot application; `spec` reads specs/, `marker` finds the criterion IDs in tests, `git` reads which files each task changed, `graph` builds the graph and its JSON, `cli` is the command line (all pure Java, no Spring); `api` holds the REST controllers for the graph
-frontend/           React application; `src/graph/` is the traceability screen
+frontend/           React application; `src/home/` is the home screen, `src/graph/` is the traceability screen
 .githooks/          local git hooks: pre-commit and pre-push (see "Git hooks")
 .github/workflows/  CI (ci.yml: secret scan, lint, build, tests) and, later, release pipelines
 .github/dependabot.yml  weekly dependency updates (Maven, npm, GitHub Actions)

@@ -1,17 +1,5 @@
-/* Tokens da identidade visual do Noisy Boy */
+/* Tokens do terminal azul do Noisy Boy (REQ-002, decisão de 2026-12-10) */
 :root {
-  --nb-navy-950: #060820;
-  --nb-navy-800: #10154a;
-  --nb-violet-600: #4b2bd6;
-  --nb-violet-400: #7d5cff;
-  --nb-led: #ffd21f;
-  --nb-led-glow: rgb(255 210 31 / 55%);
-  --nb-ember: #ff6a1a;
-  --nb-magenta: #ff2e88;
-  --nb-text: #eef0ff;
-  --nb-text-muted: #b9bde6;
-
-  /* Terminal azul (REQ-002, decisão de 2026-12-10); a tela inicial migra na TASK-017 */
   --term-bg: #040b16;
   --term-panel: #081a30;
   --term-fg: #38c6ff;
@@ -20,12 +8,15 @@
   --term-glow: rgb(56 198 255 / 40%);
   --term-grid: rgb(56 198 255 / 6%);
   --term-warn: #ff5c8a;
+  /* Amarelo LED: o texto escrito (títulos e critérios); os IDs ficam em azul */
+  --term-led: #ffd21f;
+  --term-led-glow: rgb(255 210 31 / 45%);
   --term-font: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
 
   color-scheme: dark;
-  font-family: system-ui, sans-serif;
-  color: var(--nb-text);
-  background: var(--nb-navy-950);
+  font-family: var(--term-font);
+  color: var(--term-fg);
+  background: var(--term-bg);
 }
 
 body {
@@ -33,121 +24,294 @@ body {
   min-height: 100vh;
 }
 
-/* Fundo: gradiente, pinceladas, retícula e linhas de varredura */
-.home {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding: 1.5rem;
+/* Tela inicial em estilo HUD: moldura com cantos cortados sobre uma grade hexagonal */
+.hud {
+  padding: clamp(0.5rem, 2vw, 1.5rem);
   box-sizing: border-box;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 70% 25%, rgb(75 43 214 / 45%), transparent 60%),
-    radial-gradient(ellipse at 20% 90%, rgb(255 46 136 / 12%), transparent 50%),
-    linear-gradient(160deg, var(--nb-navy-800), var(--nb-navy-950));
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48'%3E%3Cpath d='M14 0 L28 8 V24 L14 32 L0 24 V8 Z M14 32 V48' fill='none' stroke='rgb(56,198,255)' stroke-opacity='0.08'/%3E%3C/svg%3E") 0 0 / 28px 48px,
+    radial-gradient(ellipse at 50% 40%, rgb(56 198 255 / 12%), transparent 65%),
+    var(--term-bg);
 }
 
-.home::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(0deg, rgb(0 0 0 / 22%) 0 1px, transparent 1px 3px),
-    radial-gradient(rgb(255 255 255 / 7%) 1px, transparent 1.6px) 0 0 / 6px 6px;
-}
-
-.home__stroke {
-  position: absolute;
-  left: -10%;
-  width: 120%;
-  height: 16vh;
-  opacity: 0.55;
-  mix-blend-mode: screen;
-  background: linear-gradient(90deg, transparent, var(--nb-violet-600) 15%, var(--nb-violet-400) 55%, var(--nb-violet-600) 85%, transparent);
-  clip-path: polygon(0 35%, 8% 10%, 30% 25%, 55% 0, 80% 20%, 100% 5%, 100% 70%, 85% 95%, 60% 75%, 35% 100%, 12% 80%, 0 95%);
-}
-
-.home__stroke--top {
-  top: 12%;
-  transform: rotate(-9deg);
-}
-
-.home__stroke--bottom {
-  bottom: 10%;
-  transform: rotate(-6deg);
-  opacity: 0.35;
-}
-
-/* Coluna vertical de kanji em LED */
-.kanji-column {
-  position: absolute;
-  top: 5vh;
-  left: 4vw;
-  margin: 0;
-  writing-mode: vertical-rl;
-  white-space: nowrap;
-  /* 6 kanji + 2 espaços: limitado pela altura para nunca quebrar */
-  font-size: clamp(2rem, min(11vw, 12.5vh), 8rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--nb-led);
-  text-shadow: 0 0 4px var(--nb-led), 0 0 18px var(--nb-led-glow);
-}
-
-/* Espaço entre as palavras, no sentido da escrita (vertical) */
-.kanji-column span + span {
-  margin-inline-start: 0.35em;
-}
-
-/* Bloco central: marca, logotipo e subtítulo */
-.brand {
+.hud__frame {
+  --cut: 18px;
   position: relative;
-  z-index: 1;
+  min-height: calc(100vh - 2 * clamp(0.5rem, 2vw, 1.5rem));
+  padding: 0.75rem clamp(0.75rem, 2vw, 1.5rem) 1.25rem;
+  box-sizing: border-box;
+  background: rgb(8 26 48 / 55%);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  box-shadow: inset 0 0 0 1px var(--term-fg-dim), inset 0 0 40px rgb(56 198 255 / 10%);
+}
+
+.hud__top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--term-fg-dim);
+  border-bottom: 1px solid var(--term-fg-dim);
+}
+
+/* Régua de marcações entre os dois rótulos do topo */
+.hud__ticks {
+  flex: 1;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--term-fg-dim) 0 1px, transparent 1px 8px);
+  opacity: 0.6;
+}
+
+.hud__grid {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: clamp(1rem, 2vw, 2rem);
+  align-items: start;
+}
+
+/* Coluna de dados: janela fixa com o texto rolando por baixo */
+.hud__stream {
+  height: 70vh;
+  overflow: hidden;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: var(--term-fg-dim);
+  border-right: 1px solid rgb(74 143 212 / 40%);
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+
+.hud__stream pre {
+  margin: 0;
+  font: inherit;
+}
+
+.hud__core {
+  min-width: 0;
+}
+
+/* Prancha técnica (blueprint) */
+.blueprint {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--term-font);
+  filter: drop-shadow(0 0 4px var(--term-glow));
+}
+
+.bp__frame,
+.bp__node {
+  fill: rgb(4 11 22 / 60%);
+  stroke: var(--term-fg);
+  stroke-width: 1.2;
+}
+
+.bp__mark {
+  fill: none;
+  stroke: var(--term-accent);
+  stroke-width: 2.5;
+}
+
+.bp__link {
+  fill: none;
+  stroke: var(--term-fg-dim);
+  stroke-width: 1.2;
+}
+
+.bp__dim {
+  fill: var(--term-fg-dim);
+  stroke: var(--term-fg-dim);
+  stroke-width: 1;
+}
+
+.bp__target {
+  fill: none;
+  stroke: var(--term-led);
+  stroke-width: 1.5;
+}
+
+.bp__head,
+.bp__text {
+  text-anchor: middle;
+  fill: var(--term-accent);
+  font-size: 12px;
+}
+
+.bp__head {
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  fill: var(--term-fg);
+}
+
+.bp__label {
+  fill: var(--term-fg-dim);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+}
+
+.bp__label--right {
+  text-anchor: end;
+}
+
+.bp__label--led {
+  fill: var(--term-led);
+}
+
+/* Coluna da direita: radar, nome, números e o botão */
+.hud__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
 
-/* Logotipo em texto: letras largas em amarelo LED */
-.wordmark {
-  margin: 0;
-  font-family: "Audiowide", system-ui, sans-serif;
-  font-size: clamp(2.25rem, 9vw, 5.5rem);
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  line-height: 1;
-  color: var(--nb-led);
-  text-shadow: 0 0 3px var(--nb-led), 0 0 16px var(--nb-led-glow), 0 0 36px rgb(255 210 31 / 25%);
+.radar {
+  width: 7rem;
+  height: 7rem;
+  margin-bottom: 1rem;
 }
 
-/* Katakana em itálico, alinhado à direita sob o logotipo */
+.radar__ring {
+  fill: none;
+  stroke: var(--term-fg);
+  stroke-width: 1.2;
+}
+
+.radar__ring--dim {
+  stroke: var(--term-fg-dim);
+  stroke-width: 0.8;
+}
+
+.radar__sweep {
+  transform-origin: 60px 60px;
+}
+
+.radar__beam {
+  fill: rgb(56 198 255 / 22%);
+}
+
+.radar__blip {
+  fill: var(--term-led);
+}
+
+/* Logotipo em texto, monoespaçado, em amarelo LED */
+.wordmark {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--term-led);
+  text-shadow: 0 0 3px var(--term-led), 0 0 18px var(--term-led-glow);
+}
+
 .katakana {
-  margin: 0.2rem 0 0;
-  padding-right: 0.4em;
-  text-align: right;
-  font-size: clamp(0.95rem, 2.6vw, 1.4rem);
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: 0.08em;
-  color: var(--nb-led);
-  text-shadow: 0 0 6px var(--nb-led-glow);
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+  letter-spacing: 0.3em;
+  color: var(--term-fg-dim);
 }
 
 .tagline {
-  margin: 1.25rem 0 0;
-  font-size: clamp(0.85rem, 2vw, 1rem);
-  letter-spacing: 0.3em;
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: var(--nb-text-muted);
+  color: var(--term-accent);
 }
 
-/* Cintilação do LED só para quem não pediu menos movimento */
+.hud__status {
+  margin: 1.25rem 0 0;
+  color: var(--term-fg-dim);
+}
+
+.hud__stats {
+  width: 100%;
+  margin: 1.25rem 0 0;
+  padding: 0.6rem 0.8rem;
+  box-sizing: border-box;
+  font-size: 0.85rem;
+  text-align: left;
+  border: 1px solid rgb(74 143 212 / 60%);
+  background: rgb(4 11 22 / 60%);
+}
+
+.hud__stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1ch;
+}
+
+.hud__stats dt {
+  color: var(--term-fg-dim);
+}
+
+.hud__stats dd {
+  margin: 0;
+  color: var(--term-led);
+}
+
+.hud__coverage {
+  flex-wrap: wrap;
+  margin-top: 0.3rem;
+  padding-top: 0.3rem;
+  border-top: 1px dashed rgb(74 143 212 / 50%);
+}
+
+.hud__slot {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: 0.5rem 0.8rem;
+  box-sizing: border-box;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--term-fg-dim);
+  border: 1px dashed var(--term-fg-dim);
+}
+
+/* Telas médias: a coluna de dados sai; estreitas: tudo empilhado */
+@media (max-width: 1100px) {
+  .hud__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+  }
+
+  .hud__stream {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .hud__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hud__side {
+    order: -1;
+  }
+
+  .hud__top span:last-child {
+    display: none;
+  }
+}
+
+/* Movimento (LED, radar, dados rolando, cursor), só para quem não pediu menos movimento */
 @media (prefers-reduced-motion: no-preference) {
-  .kanji-column,
-  .katakana {
+  .radar__blip {
     animation: led-flicker 6s steps(1) infinite;
+  }
+
+  .radar__sweep {
+    animation: radar-sweep 4s linear infinite;
+  }
+
+  .hud__stream pre {
+    animation: stream-scroll 30s linear infinite;
   }
 
   /* Cursor da tela de rastreabilidade */
@@ -162,34 +326,37 @@ body {
   98% { opacity: 0.8; }
 }
 
-/* Telas estreitas: kanji menor e mais discreto */
-@media (max-width: 600px) {
-  .kanji-column {
-    font-size: min(2.25rem, 11vh);
-    opacity: 0.85;
-  }
+@keyframes radar-sweep {
+  to { transform: rotate(360deg); }
 }
 
-/* Botão em amarelo LED (abre a tela do grafo) */
+/* A lista está duplicada: subir metade dela volta ao mesmo quadro */
+@keyframes stream-scroll {
+  to { transform: translateY(-50%); }
+}
+
+/* Botão de terminal em LED, invertido no foco */
 .led-button {
-  margin-top: 2rem;
-  padding: 0.6rem 1.6rem;
-  font-family: "Audiowide", system-ui, sans-serif;
-  font-size: 1rem;
-  letter-spacing: 0.12em;
+  margin-top: 1.25rem;
+  padding: 0.5rem 1.5rem;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--nb-navy-950);
-  background: var(--nb-led);
-  border: none;
-  border-radius: 4px;
-  box-shadow: 0 0 14px var(--nb-led-glow);
+  color: var(--term-led);
+  text-shadow: 0 0 6px var(--term-led-glow);
+  background: transparent;
+  border: 1px solid var(--term-led);
+  box-shadow: 0 0 10px var(--term-led-glow), inset 0 0 8px rgb(255 210 31 / 15%);
   cursor: pointer;
 }
 
 .led-button:hover,
 .led-button:focus-visible {
-  box-shadow: 0 0 4px var(--nb-led), 0 0 24px var(--nb-led-glow);
-  outline: 2px solid var(--nb-text);
+  color: var(--term-bg);
+  text-shadow: none;
+  background: var(--term-led);
+  outline: 2px solid var(--term-accent);
   outline-offset: 3px;
 }
 
@@ -329,6 +496,19 @@ body {
 .tree__line--requirement strong,
 .terminal__title {
   color: var(--term-accent);
+}
+
+/* Texto escrito (títulos, critérios) em amarelo LED */
+.tree__text,
+.details__text {
+  color: var(--term-led);
+  text-shadow: 0 0 6px var(--term-led-glow);
+}
+
+.tree__item:hover .tree__text,
+.tree__item:focus-visible .tree__text {
+  color: inherit;
+  text-shadow: none;
 }
 
 .tree__covered {
