@@ -46,6 +46,19 @@ class SpecReaderReferencesTest {
 	private final SpecReader reader = new SpecReader();
 
 	@Test
+	@Tag("REQ-013/AC-4")
+	void dependencyCycleBetweenTasksIsAnError() throws IOException {
+		write("specs/requirements/REQ-001-base.md", REQUIREMENT);
+		write("specs/tasks/TASK-001-a.md", task("TASK-001", "[REQ-001]", "[]", "[TASK-002]"));
+		write("specs/tasks/TASK-002-b.md", task("TASK-002", "[REQ-001]", "[]", "[TASK-001]"));
+
+		SpecSet specs = reader.read(root);
+
+		assertThat(specs.errors()).extracting(ReadError::toString)
+			.containsExactly("specs/tasks/TASK-001-a.md: depends_on cycle: TASK-001 -> TASK-002 -> TASK-001");
+	}
+
+	@Test
 	@Tag("REQ-003/AC-1")
 	void readsTheCriteriaOfTheCriteriaSectionOnly() throws IOException {
 		write("specs/requirements/REQ-001-base.md", REQUIREMENT);

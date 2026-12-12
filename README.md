@@ -23,6 +23,7 @@ The repository is named `spec-driven-traceability`; **Noisy Boy** is the name of
 Pre-alpha, milestone M1 (the graph) in progress. Today the project has:
 
 - a `graph` command that reads the specs of a repository and prints the traceability graph as JSON, including which tests prove each acceptance criterion and which files each task changed;
+- a `plan` command with the order of the tasks and the critical path of a milestone;
 - a traceability screen in the app: a tree per requirement, like `tree` in a terminal, showing which criteria are covered and the tasks, tests and files behind each one;
 - a Spring Boot backend with the same graph at `GET /api/graph` and a status endpoint (`GET /api/status`);
 - a React frontend with the Noisy Boy home screen, served by the backend from a single jar;
@@ -78,6 +79,16 @@ java -jar target/noisy-boy-0.1.0-SNAPSHOT.jar graph ..
 ```
 
 It prints the JSON and exits without starting the web server. If a spec has a problem, it prints every error to standard error instead of the JSON. Exit codes: `0` success, `1` errors in the specs, `2` wrong usage. The format is described in [`specs/README.md`](specs/README.md#graph-format-json).
+
+### Plan the work
+
+The `plan` command orders the tasks so each one comes after its dependencies, and shows the critical path: the longest chain of open tasks, the one that holds the milestone back.
+
+```
+java -jar target/noisy-boy-0.1.0-SNAPSHOT.jar plan .. --milestone M2
+```
+
+A cycle in `depends_on` (A needs B, B needs A) is an error in every command, with the whole cycle in the message. The format is described in [`specs/README.md`](specs/README.md#plan-format-json).
 
 ## Develop
 
