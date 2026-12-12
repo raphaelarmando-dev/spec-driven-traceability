@@ -1,7 +1,7 @@
 ---
 id: TASK-019
 title: Ordem das tarefas, ciclos e caminho crítico
-status: doing
+status: done
 implements: [REQ-013]
 covers: [REQ-013/AC-3, REQ-013/AC-4, REQ-013/AC-5]
 depends_on: [TASK-012]
@@ -34,4 +34,4 @@ O Noisy Boy calcula em que ordem as tarefas podem ser feitas, recusa specs com d
 
 ## Definição de pronto
 
-- [ ] Merge na `main` com `Refs: TASK-019`.
+- [x] Merge na `main` com `Refs: TASK-019`.
