@@ -26,7 +26,7 @@ Update this section whenever the layout changes.
 README.md, CONTRIBUTING.md, SECURITY.md  public project docs
 docs/images/       images used by the README
 specs/              requirements and tasks (see specs/README.md)
-backend/            Spring Boot application; `spec` reads specs/, `marker` finds the criterion IDs in tests, `git` reads which files each task changed, `graph` builds the graph and its JSON, `cli` is the command line (all pure Java, no Spring); `api` holds the REST controllers for the graph
+backend/            Spring Boot application; `spec` reads specs/, `marker` finds the criterion IDs in tests, `git` reads which files each task changed, `graph` builds the graph and its JSON, `plan` orders the tasks and finds the critical path, `cli` is the command line (all pure Java, no Spring); `api` holds the REST controllers for the graph
 frontend/           React application; `src/home/` is the home screen, `src/graph/` is the traceability screen
 .githooks/          local git hooks: pre-commit and pre-push (see "Git hooks")
 .github/workflows/  CI (ci.yml: secret scan, lint, build, tests) and, later, release pipelines
@@ -45,6 +45,7 @@ Run from the `backend/` folder (on Windows, use `mvnw.cmd` instead of `./mvnw`):
 | `./mvnw test -Dgroups='!integration' -Dskip.installnodenpm -Dskip.npm` | Run only the unit tests (what `pre-commit` runs): skips tests tagged `integration` and the Node steps |
 | `java -jar target/noisy-boy-<version>.jar` | Start the application (UI at http://localhost:8080, API under `/api`). It shows the repository of the current folder; `--noisy-boy.repository=<folder>` picks another. Listens on `127.0.0.1` only |
 | `java -jar target/noisy-boy-<version>.jar graph <folder>` | Print the traceability graph of a repository as JSON and exit (0 success, 1 spec errors, 2 wrong usage) |
+| `java -jar target/noisy-boy-<version>.jar plan <folder> [--milestone M2]` | Print the order of the tasks and the critical path as JSON and exit (same exit codes) |
 
 The Maven build downloads Node into `frontend/node/` (ignored by git) and copies `frontend/dist` into the jar.
 

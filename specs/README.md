@@ -145,3 +145,25 @@ Rules:
 - Stable order: each requirement followed by its criteria (`AC-2` before `AC-10`), then the tasks, then the tests, then the files, all by ID. Edges are sorted by `from`, then `type`, then `to`. Two runs over the same specs give the same text, with `\n` line endings on any system.
 - Files come from the history of the `main` branch (or `origin/main`): a commit with a `Refs: TASK-xxx` footer links that task to every file it changed. Files that no longer exist are left out. A `Refs:` to an unknown task is a warning on standard error, not a failure. A folder without git gives a graph without files.
 - Edges only connect nodes that exist. A broken reference is reported as a read error, not written as an edge.
+- A cycle in `depends_on` (between tasks or between requirements) is a read error that shows the whole cycle, for example `depends_on cycle: TASK-001 -> TASK-002 -> TASK-001`.
+
+## Plan format (JSON)
+
+The `plan` command writes the order in which the tasks can be done and the critical path. Same rules as the graph: versioned, stable order, `\n` line endings.
+
+```json
+{
+  "schemaVersion": 1,
+  "milestone": "M2",
+  "order": [
+    { "id": "TASK-019", "title": "...", "status": "doing", "milestone": "M2" }
+  ],
+  "criticalPath": [
+    { "id": "TASK-019", "title": "...", "status": "doing", "milestone": "M2" }
+  ]
+}
+```
+
+- `milestone` is present only when the command was run with `--milestone`; then `order` and `criticalPath` only have tasks of that milestone.
+- `order` is a topological order: every task comes after the tasks it depends on. Ties go by ID.
+- `criticalPath` is the longest chain of dependencies among the tasks that are not `done` or `cancelled`, from the first task to the last. Ties go by ID.
