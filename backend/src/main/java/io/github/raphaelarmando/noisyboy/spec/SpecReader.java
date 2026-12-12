@@ -58,6 +58,8 @@ public final class SpecReader {
 		requirements = withoutDuplicates(requirements, Requirement::id, Requirement::file, errors);
 		tasks = withoutDuplicates(tasks, Task::id, Task::file, errors);
 		checkReferences(requirements, tasks, errors);
+		checkCycles(requirements, Requirement::id, Requirement::dependsOn, Requirement::file, errors);
+		checkCycles(tasks, Task::id, Task::dependsOn, Task::file, errors);
 
 		requirements.sort(Comparator.comparing(Requirement::id));
 		tasks.sort(Comparator.comparing(Task::id));
@@ -193,6 +195,20 @@ public final class SpecReader {
 					errors.add(new ReadError(task.file(), "depends_on refers to unknown task '" + ref + "'"));
 				}
 			}
+		}
+	}
+
+	// Um ciclo em depends_on torna impossível ordenar o trabalho: vira erro no arquivo onde o ciclo começa
+	private <T> void checkCycles(List<T> items, Function<T, String> id, Function<T, List<String>> dependsOn,
+			Function<T, Path> file, List<ReadError> errors) {
+		Map<String, List<String>> graph = new LinkedHashMap<>();
+		Map<String, Path> files = new LinkedHashMap<>();
+		for (T item : items) {
+			graph.put(id.apply(item), dependsOn.apply(item));
+			files.put(id.apply(item), file.apply(item));
+		}
+		for (List<String> cycle : DependencyCycles.find(graph)) {
+			errors.add(new ReadError(files.get(cycle.get(0)), "depends_on cycle: " + String.join(" -> ", cycle)));
 		}
 	}
 
