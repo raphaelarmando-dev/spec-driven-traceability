@@ -1,7 +1,7 @@
 ---
 id: TASK-020
 title: Impacto de uma mudança num requisito ou arquivo
-status: doing
+status: done
 implements: [REQ-013]
 covers: [REQ-013/AC-1, REQ-013/AC-2]
 depends_on: [TASK-019]
@@ -28,4 +28,4 @@ Dado um requisito ou um arquivo, o Noisy Boy lista tudo o que a mudança afeta, 
 
 ## Definição de pronto
 
-- [ ] Merge na `main` com `Refs: TASK-020`.
+- [x] Merge na `main` com `Refs: TASK-020`.
