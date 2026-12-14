@@ -18,7 +18,7 @@ describe('REQ-002 visual identity', () => {
   it('[REQ-002/AC-1] terminal text has at least 4.5:1 contrast on the terminal backgrounds', () => {
     const tokens = readColorTokens(indexCss)
 
-    for (const text of ['--term-fg', '--term-fg-dim', '--term-accent', '--term-warn', '--term-led']) {
+    for (const text of ['--term-fg', '--term-fg-dim', '--term-accent', '--term-warn', '--term-led', '--term-purple']) {
       for (const background of ['--term-bg', '--term-panel']) {
         const ratio = contrastRatio(tokens[text], tokens[background])
         expect(ratio, `${text} on ${background}`).toBeGreaterThanOrEqual(4.5)
@@ -47,7 +47,7 @@ describe('REQ-002 visual identity', () => {
   it('[REQ-002/AC-2] the HUD decorations are hidden from screen readers', () => {
     const { container } = render(<App />)
 
-    for (const selector of ['svg.blueprint', 'svg.radar', '.hud__stream', '.hud__top', '.hud__slot']) {
+    for (const selector of ['svg.blueprint', 'svg.radar', '.hud__stream', '.hud__top', '.hud__slot', '.hud__kanji', '.hud__foot']) {
       expect(container.querySelector(selector), selector).toHaveAttribute('aria-hidden', 'true')
     }
     expect(screen.getByRole('button', { name: 'Graph' })).toBeInTheDocument()

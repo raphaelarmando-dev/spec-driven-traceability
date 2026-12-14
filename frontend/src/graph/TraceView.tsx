@@ -46,6 +46,12 @@ function TraceView({ onBack }: Props) {
           [esc] home
         </button>
         <h1 className="terminal__title">Traceability</h1>
+        <span className="terminal__ja" lang="ja" aria-hidden="true">
+          追跡記録
+        </span>
+        <span className="stamp" lang="ja" aria-hidden="true">
+          機密
+        </span>
       </header>
 
       <section className="terminal__screen">
