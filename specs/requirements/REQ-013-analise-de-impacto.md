@@ -2,7 +2,7 @@
 id: REQ-013
 title: Análise de impacto e ordem das tarefas
 type: functional
-status: approved
+status: implemented
 priority: should
 milestone: M2
 depends_on: [REQ-004, REQ-006]

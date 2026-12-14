@@ -167,3 +167,24 @@ The `plan` command writes the order in which the tasks can be done and the criti
 - `milestone` is present only when the command was run with `--milestone`; then `order` and `criticalPath` only have tasks of that milestone.
 - `order` is a topological order: every task comes after the tasks it depends on. Ties go by ID.
 - `criticalPath` is the longest chain of dependencies among the tasks that are not `done` or `cancelled`, from the first task to the last. Ties go by ID.
+
+## Impact format (JSON)
+
+The `impact` command and `GET /api/impact?id=...` answer what a change to a requirement or a file affects.
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "REQ-003",
+  "type": "requirement",
+  "affected": [
+    { "id": "TASK-011", "type": "task", "title": "...", "status": "done", "path": ["REQ-003", "TASK-011"] }
+  ]
+}
+```
+
+- `id` is a requirement ID or a file path (with `/`). Any other ID is an error: exit code `2` in the command, `404` in the API.
+- From a requirement, the search follows its criteria, the tasks that implement or cover them, their tests and the files they changed.
+- From a file, it follows the tasks that changed it, then the criteria and requirements they cover or implement.
+- `depends_on` is not followed: the question is what is linked to the item, not what comes after it.
+- `path` starts at `id` and ends at the affected item, using the shortest way. Items come in the same order as the graph nodes.
