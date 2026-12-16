@@ -1,10 +1,10 @@
 // Prancha técnica decorativa: o caminho da rastreabilidade (requisito → tarefa → teste → arquivo)
 // desenhado como blueprint, com cotas e rótulos. Desenho original do projeto.
 const columns = [
-  { x: 40, label: 'REQ', rows: ['REQ-011', 'REQ-012', 'REQ-013'] },
-  { x: 160, label: 'TASK', rows: ['TASK-019', 'TASK-020', 'TASK-021'] },
-  { x: 280, label: 'TEST', rows: ['drift', 'proof', 'impact'] },
-  { x: 400, label: 'FILE', rows: ['git/', 'report/', 'graph/'] },
+  { x: 40, label: 'REQ', ja: '仕様', rows: ['REQ-011', 'REQ-012', 'REQ-013'] },
+  { x: 160, label: 'TASK', ja: '任務', rows: ['TASK-019', 'TASK-020', 'TASK-021'] },
+  { x: 280, label: 'TEST', ja: '試験', rows: ['drift', 'proof', 'impact'] },
+  { x: 400, label: 'FILE', ja: '記録', rows: ['git/', 'report/', 'graph/'] },
 ]
 
 const rowY = [96, 176, 256]
@@ -21,9 +21,14 @@ function Blueprint() {
 
       {/* Cabeçalhos das colunas */}
       {columns.map((column) => (
-        <text key={column.label} className="bp__head" x={column.x + box.width / 2} y="70">
-          {column.label}
-        </text>
+        <g key={column.label}>
+          <text className="bp__ja" x={column.x + box.width / 2} y="56" lang="ja" aria-hidden="true">
+            {column.ja}
+          </text>
+          <text className="bp__head" x={column.x + box.width / 2} y="76">
+            {column.label}
+          </text>
+        </g>
       ))}
 
       {/* Ligações entre as colunas, em linhas retas com cotovelo */}

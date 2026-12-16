@@ -72,6 +72,17 @@ describe('TraceView', () => {
     expect(screen.getByText('REQ-001')).not.toHaveClass('tree__text')
   })
 
+  it('[REQ-002/AC-2] the Japanese decorations are hidden from screen readers', async () => {
+    answer(200, graph)
+    const { container } = render(<TraceView onBack={() => {}} />)
+
+    await screen.findByText('Read the specs')
+    const japanese = container.querySelectorAll('[lang="ja"]')
+
+    expect(japanese.length).toBeGreaterThan(0)
+    japanese.forEach((element) => expect(element).toHaveAttribute('aria-hidden', 'true'))
+  })
+
   it('[REQ-007/AC-2] shows the id, title, status and file of the clicked item', async () => {
     answer(200, graph)
     render(<TraceView onBack={() => {}} />)

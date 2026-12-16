@@ -24,6 +24,9 @@ function Home({ onOpenGraph }: Props) {
       <div className="hud__frame">
         <header className="hud__top" aria-hidden="true">
           <span>SYS // NOISY-BOY</span>
+          <span className="stamp" lang="ja" aria-hidden="true">
+            機密
+          </span>
           <span className="hud__ticks" />
           <span>NODE 127.0.0.1</span>
         </header>
@@ -32,6 +35,12 @@ function Home({ onOpenGraph }: Props) {
           <div className="hud__stream" aria-hidden="true">
             <pre>{[...stream, ...stream].join('\n')}</pre>
           </div>
+
+          {/* Vigilância, rastreio, verificação */}
+          <p className="hud__kanji" lang="ja" aria-hidden="true">
+            <span>監視追跡</span>
+            <span>仕様検証</span>
+          </p>
 
           <section className="hud__core">
             <Blueprint />
@@ -58,6 +67,13 @@ function Home({ onOpenGraph }: Props) {
             </div>
           </aside>
         </div>
+
+        <footer className="hud__foot" aria-hidden="true">
+          <span>CLASSIFIED // LOCAL ACCESS ONLY</span>
+          <span lang="ja" aria-hidden="true">
+            接続中 · 解析中 · 照合中
+          </span>
+        </footer>
       </div>
     </main>
   )
