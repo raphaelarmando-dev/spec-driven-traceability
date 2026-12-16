@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -11,6 +12,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+import io.github.raphaelarmando.noisyboy.git.DriftCommit;
 import io.github.raphaelarmando.noisyboy.git.FileChange;
 import io.github.raphaelarmando.noisyboy.marker.TestMarker;
 import io.github.raphaelarmando.noisyboy.spec.Criterion;
@@ -28,6 +30,35 @@ public final class GraphBuilder {
 		.comparingInt(criterion -> Integer.parseInt(criterion.id().substring("AC-".length())));
 
 	private GraphBuilder() {
+	}
+
+	// Marca as tarefas com drift e os critérios que elas cobrem
+	public static Graph withDrift(Graph graph, Map<String, List<DriftCommit>> drift) {
+		if (drift.isEmpty()) {
+			return graph;
+		}
+		Map<String, Map<String, DriftCommit>> byNode = new TreeMap<>();
+		drift.forEach((task, commits) -> {
+			List<String> affected = new ArrayList<>(List.of(task));
+			graph.edges()
+				.stream()
+				.filter(edge -> edge.type() == EdgeType.COVERS && edge.from().equals(task))
+				.forEach(edge -> affected.add(edge.to()));
+			affected.forEach(id -> commits.forEach(
+					commit -> byNode.computeIfAbsent(id, key -> new LinkedHashMap<>()).put(commit.commit(), commit)));
+		});
+		List<Node> nodes = graph.nodes()
+			.stream()
+			.map(node -> byNode.containsKey(node.id()) ? node.withDrift(newestFirst(byNode.get(node.id()))) : node)
+			.toList();
+		return new Graph(graph.schemaVersion(), nodes, graph.edges());
+	}
+
+	private static List<DriftCommit> newestFirst(Map<String, DriftCommit> commits) {
+		return commits.values()
+			.stream()
+			.sorted(Comparator.comparing(DriftCommit::date).reversed().thenComparing(DriftCommit::commit))
+			.toList();
 	}
 
 	public static Graph build(SpecSet specs, List<TestMarker> markers, List<FileChange> changes) {

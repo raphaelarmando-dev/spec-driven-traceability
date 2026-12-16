@@ -1,19 +1,26 @@
 package io.github.raphaelarmando.noisyboy.graph;
 
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import io.github.raphaelarmando.noisyboy.git.DriftReader;
+import io.github.raphaelarmando.noisyboy.git.FileChange;
 import io.github.raphaelarmando.noisyboy.git.GitHistoryReader;
 import io.github.raphaelarmando.noisyboy.git.History;
+import io.github.raphaelarmando.noisyboy.git.TaskFiles;
 import io.github.raphaelarmando.noisyboy.marker.MarkerSet;
 import io.github.raphaelarmando.noisyboy.marker.TestMarkerReader;
 import io.github.raphaelarmando.noisyboy.spec.Criterion;
 import io.github.raphaelarmando.noisyboy.spec.ReadError;
+import io.github.raphaelarmando.noisyboy.spec.Requirement;
 import io.github.raphaelarmando.noisyboy.spec.SpecReader;
 import io.github.raphaelarmando.noisyboy.spec.SpecSet;
 import io.github.raphaelarmando.noisyboy.spec.Task;
+import io.github.raphaelarmando.noisyboy.spec.TaskStatus;
 
 // Lê specs, testes e histórico de um repositório e monta o grafo.
 // O comando "graph" e a API usam esta mesma classe, então os dois mostram sempre o mesmo grafo.
@@ -36,8 +43,36 @@ public final class RepositoryGraph {
 		}
 
 		History history = new GitHistoryReader().read(folder, taskIds(specs));
-		return new GraphResult(GraphBuilder.build(specs, tests.markers(), history.changes()), List.of(),
-				history.warnings());
+		Graph graph = GraphBuilder.build(specs, tests.markers(), history.changes());
+		graph = GraphBuilder.withDrift(graph, new DriftReader().read(folder, taskFiles(specs, history.changes())));
+		return new GraphResult(graph, List.of(), history.warnings());
+	}
+
+	// Specs e código de cada tarefa. Documentação, imagens e lock files mudam sem mudar o comportamento.
+	private static List<TaskFiles> taskFiles(SpecSet specs, List<FileChange> changes) {
+		Map<String, String> requirementFiles = specs.requirements()
+			.stream()
+			.collect(Collectors.toMap(Requirement::id, requirement -> slashes(requirement.file())));
+		return specs.tasks().stream().filter(task -> task.status() != TaskStatus.CANCELLED).map(task -> {
+			Set<String> own = new HashSet<>();
+			own.add(slashes(task.file()));
+			task.implementsIds().forEach(id -> own.add(requirementFiles.get(id)));
+			Set<String> code = changes.stream()
+				.filter(change -> change.taskId().equals(task.id()))
+				.map(FileChange::file)
+				.filter(RepositoryGraph::isCode)
+				.collect(Collectors.toSet());
+			return new TaskFiles(task.id(), own, code);
+		}).filter(task -> !task.code().isEmpty()).toList();
+	}
+
+	private static boolean isCode(String file) {
+		return !file.startsWith("specs/") && !file.matches("(?i).*\\.(md|png|jpg|jpeg|gif|svg|webp)")
+				&& !file.endsWith("package-lock.json");
+	}
+
+	private static String slashes(Path file) {
+		return file.toString().replace('\\', '/');
 	}
 
 	private static GraphResult failed(List<String> errors) {
