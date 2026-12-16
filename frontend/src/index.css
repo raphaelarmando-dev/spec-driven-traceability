@@ -642,3 +642,24 @@ body {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.details__open {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.details__open select {
+  background: var(--term-panel);
+  color: var(--term-fg);
+  border: 1px solid var(--term-purple);
+  font: inherit;
+  padding: 0.2rem 0.4rem;
+}
+
+.details__drift ul {
+  list-style: none;
+  padding: 0;
+  overflow-wrap: anywhere;
+}

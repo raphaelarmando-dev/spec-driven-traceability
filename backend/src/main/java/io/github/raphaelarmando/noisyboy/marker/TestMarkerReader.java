@@ -118,7 +118,7 @@ public final class TestMarkerReader {
 			// A posição vem do código mascarado; o texto, do original
 			String value = source.substring(tag.start(1), tag.end(1));
 			if (CRITERION_ID.matcher(value).matches()) {
-				markers.add(new TestMarker(value, annotatedName(code, tag.end()), file));
+				markers.add(new TestMarker(value, annotatedName(code, tag.end()), file, lineAt(source, tag.start())));
 			}
 		}
 		return markers;
@@ -170,10 +170,14 @@ public final class TestMarkerReader {
 			String name = source.substring(test.start(2), test.end(2));
 			Matcher id = BRACKETED_ID.matcher(name);
 			while (id.find()) {
-				markers.add(new TestMarker(id.group(1), name, file));
+				markers.add(new TestMarker(id.group(1), name, file, lineAt(source, test.start())));
 			}
 		}
 		return markers;
+	}
+
+	private static int lineAt(String source, int position) {
+		return (int) source.substring(0, position).chars().filter(c -> c == '\n').count() + 1;
 	}
 
 	private static String slashes(Path path) {

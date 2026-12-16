@@ -52,7 +52,7 @@ public final class GraphBuilder {
 			.stream()
 			.map(node -> byNode.containsKey(node.id()) ? node.withDrift(newestFirst(byNode.get(node.id()))) : node)
 			.toList();
-		return new Graph(graph.schemaVersion(), nodes, graph.edges());
+		return new Graph(graph.schemaVersion(), graph.root(), nodes, graph.edges());
 	}
 
 	// Provado: tem teste e todos passaram. Quebrado: algum falhou. O resto é promessa sem prova.
@@ -74,7 +74,7 @@ public final class GraphBuilder {
 				.toList();
 			return node.withProof(proofOf(own));
 		}).toList();
-		return new Graph(graph.schemaVersion(), nodes, graph.edges());
+		return new Graph(graph.schemaVersion(), graph.root(), nodes, graph.edges());
 	}
 
 	private static String proofOf(List<TestResult> results) {
@@ -115,8 +115,8 @@ public final class GraphBuilder {
 		}
 		// Um nó por teste, mesmo que ele prove vários critérios
 		Map<String, Node> tests = new TreeMap<>();
-		markers.forEach(marker -> tests.put(testId(marker),
-				Node.test(testId(marker), marker.testName(), marker.file())));
+		markers.forEach(marker -> tests.putIfAbsent(testId(marker),
+				Node.test(testId(marker), marker.testName(), marker.file()).withLine(marker.line())));
 		nodes.addAll(tests.values());
 		// Um nó por arquivo, mesmo que várias tarefas tenham mexido nele
 		changes.stream()

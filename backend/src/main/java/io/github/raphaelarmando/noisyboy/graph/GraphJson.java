@@ -33,6 +33,7 @@ public final class GraphJson {
 	public static String write(Graph graph) {
 		ObjectNode root = MAPPER.createObjectNode();
 		root.put("schemaVersion", graph.schemaVersion());
+		putIfPresent(root, "root", graph.root());
 
 		ArrayNode nodes = root.putArray("nodes");
 		for (Node node : graph.nodes()) {
@@ -45,6 +46,9 @@ public final class GraphJson {
 			putIfPresent(json, "text", node.text());
 			if (node.covered() != null) {
 				json.put("covered", node.covered().booleanValue());
+			}
+			if (node.line() != null) {
+				json.put("line", node.line().intValue());
 			}
 			putIfPresent(json, "result", node.result());
 			putIfPresent(json, "proof", node.proof());

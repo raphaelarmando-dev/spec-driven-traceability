@@ -49,8 +49,8 @@ class TestMarkerReaderTest {
 
 		assertThat(result.errors()).isEmpty();
 		assertThat(result.markers()).containsExactly(
-				new TestMarker("REQ-001/AC-2", "ExampleTest", "backend/src/test/java/ExampleTest.java"),
-				new TestMarker("REQ-001/AC-1", "doesSomething", "backend/src/test/java/ExampleTest.java"));
+				new TestMarker("REQ-001/AC-2", "ExampleTest", "backend/src/test/java/ExampleTest.java", 1),
+				new TestMarker("REQ-001/AC-1", "doesSomething", "backend/src/test/java/ExampleTest.java", 6));
 	}
 
 	@Test

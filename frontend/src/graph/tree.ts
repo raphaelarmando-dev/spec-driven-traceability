@@ -13,6 +13,8 @@ export interface Summary {
   files: number
   criteria: number
   covered: number
+  drifted: number
+  broken: number
 }
 
 // Monta a árvore a partir do JSON da API. A ordem segue a do JSON, que já vem ordenado.
@@ -46,5 +48,7 @@ export function summarize(graph: TraceGraph): Summary {
     files: count('file'),
     criteria: count('criterion'),
     covered: graph.nodes.filter((node) => node.type === 'criterion' && node.covered).length,
+    drifted: graph.nodes.filter((node) => node.drift).length,
+    broken: graph.nodes.filter((node) => node.proof === 'broken').length,
   }
 }
