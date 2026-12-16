@@ -2,7 +2,7 @@
 id: REQ-012
 title: Prova dos critérios pelos resultados dos testes
 type: functional
-status: approved
+status: implemented
 priority: must
 milestone: M2
 depends_on: [REQ-005]
