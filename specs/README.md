@@ -40,6 +40,8 @@ Body sections:
 - **Critérios de aceite:** numbered `AC-n`, each one testable, in the form *Dado / Quando / Então* (Given / When / Then).
 - **Fora de escopo:** what this requirement deliberately does not cover.
 
+The criteria heading may also be written in English, `## Acceptance criteria`. `noisy-boy init <folder>` creates an example in English.
+
 ## Task
 
 ```yaml

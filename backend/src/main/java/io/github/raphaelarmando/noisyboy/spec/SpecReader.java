@@ -33,6 +33,8 @@ public final class SpecReader {
 
 	private static final String CRITERIA_HEADING = "## Critérios de aceite";
 
+	private static final String ENGLISH_CRITERIA_HEADING = "## Acceptance criteria";
+
 	// Linha de critério: "- **AC-1:** Dado ..."
 	private static final Pattern CRITERION_LINE = Pattern.compile("^- \\*\\*(AC-\\d+):\\*\\*\\s*(\\S.*)$");
 
@@ -118,7 +120,8 @@ public final class SpecReader {
 		boolean inSection = false;
 		for (String line : body.split("\n")) {
 			if (line.startsWith("## ")) {
-				inSection = line.strip().equals(CRITERIA_HEADING);
+				inSection = line.strip().equals(CRITERIA_HEADING)
+						|| line.strip().equals(ENGLISH_CRITERIA_HEADING);
 				continue;
 			}
 			Matcher matcher = CRITERION_LINE.matcher(line.strip());

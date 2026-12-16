@@ -45,6 +45,7 @@ Run from the `backend/` folder (on Windows, use `mvnw.cmd` instead of `./mvnw`):
 | `./mvnw test -Dgroups='!integration' -Dskip.installnodenpm -Dskip.npm` | Run only the unit tests (what `pre-commit` runs): skips tests tagged `integration` and the Node steps |
 | `java -jar target/noisy-boy-<version>.jar` | Start the application (UI at http://localhost:8080, API under `/api`). It shows the repository of the current folder; `--noisy-boy.repository=<folder>` picks another. Listens on `127.0.0.1` only |
 | `java -jar target/noisy-boy-<version>.jar graph <folder>` | Print the traceability graph of a repository as JSON and exit (0 success, 1 spec errors, 2 wrong usage) |
+| `java -jar target/noisy-boy-<version>.jar init <folder>` | Create `specs/` with an example requirement and task, without overwriting |
 | `java -jar target/noisy-boy-<version>.jar check <folder>` | List drift and broken criteria; exit 1 when there is any (for CI) |
 | `java -jar target/noisy-boy-<version>.jar plan <folder> [--milestone M2]` | Print the order of the tasks and the critical path as JSON and exit (same exit codes) |
 | `java -jar target/noisy-boy-<version>.jar impact <folder> <requirement-id \| file>` | Print what a change to a requirement or file affects, as JSON (same exit codes) |
