@@ -1,6 +1,7 @@
 package io.github.raphaelarmando.noisyboy.graph;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,8 @@ import io.github.raphaelarmando.noisyboy.git.History;
 import io.github.raphaelarmando.noisyboy.git.TaskFiles;
 import io.github.raphaelarmando.noisyboy.marker.MarkerSet;
 import io.github.raphaelarmando.noisyboy.marker.TestMarkerReader;
+import io.github.raphaelarmando.noisyboy.proof.Proof;
+import io.github.raphaelarmando.noisyboy.proof.ProofReader;
 import io.github.raphaelarmando.noisyboy.spec.Criterion;
 import io.github.raphaelarmando.noisyboy.spec.ReadError;
 import io.github.raphaelarmando.noisyboy.spec.Requirement;
@@ -45,7 +48,11 @@ public final class RepositoryGraph {
 		History history = new GitHistoryReader().read(folder, taskIds(specs));
 		Graph graph = GraphBuilder.build(specs, tests.markers(), history.changes());
 		graph = GraphBuilder.withDrift(graph, new DriftReader().read(folder, taskFiles(specs, history.changes())));
-		return new GraphResult(graph, List.of(), history.warnings());
+		Proof proof = new ProofReader().read(folder, tests.markers());
+		graph = GraphBuilder.withProof(graph, proof.results());
+		List<String> warnings = new ArrayList<>(history.warnings());
+		warnings.addAll(proof.warnings());
+		return new GraphResult(graph, List.of(), warnings);
 	}
 
 	// Specs e código de cada tarefa. Documentação, imagens e lock files mudam sem mudar o comportamento.

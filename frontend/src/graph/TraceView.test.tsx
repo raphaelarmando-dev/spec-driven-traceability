@@ -72,6 +72,21 @@ describe('TraceView', () => {
     expect(screen.getByText('REQ-001')).not.toHaveClass('tree__text')
   })
 
+  it('[REQ-012/AC-3] a covered criterion without proof is highlighted', async () => {
+    const nodes = graph.nodes.map((node) =>
+      node.type === 'criterion' ? { ...node, proof: 'unproven' as const } : node,
+    )
+    answer(200, { ...graph, nodes })
+    render(<TraceView onBack={() => {}} />)
+
+    await screen.findByText('Read the specs')
+    expand('REQ-001')
+
+    // Só o AC-1 é coberto: o AC-2 fica como não provado, sem alarme
+    expect(screen.getByText('[promise without proof]')).toHaveClass('tree__alert')
+    expect(screen.getByText('[unproven]')).toBeInTheDocument()
+  })
+
   it('[REQ-002/AC-2] the Japanese decorations are hidden from screen readers', async () => {
     answer(200, graph)
     const { container } = render(<TraceView onBack={() => {}} />)

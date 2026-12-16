@@ -198,6 +198,7 @@ function Label({ node }: { node: GraphNode }) {
         <>
           <span className={node.covered ? 'tree__covered' : 'tree__missing'}>{node.covered ? '[x]' : '[ ]'}</span>{' '}
           {node.id.slice(node.id.indexOf('/') + 1)} <span className="tree__text">{node.text}</span>
+          {node.proof && <ProofBadge node={node} />}
         </>
       )
     case 'task':
@@ -211,6 +212,7 @@ function Label({ node }: { node: GraphNode }) {
       return (
         <>
           <span className="tree__kind">test</span> <span className="tree__text">{node.title}</span>
+          {node.result && <span className="tree__status"> [{node.result.replace('_', ' ')}]</span>}
         </>
       )
     case 'file':
@@ -222,6 +224,14 @@ function Label({ node }: { node: GraphNode }) {
   }
 }
 
+// Coberto (tarefa done) sem prova é o destaque: uma promessa que nenhum teste confirma
+function ProofBadge({ node }: { node: GraphNode }) {
+  if (node.proof === 'proven') return <span className="tree__covered"> [proven]</span>
+  if (node.proof === 'broken') return <span className="tree__alert"> [broken]</span>
+  if (node.covered) return <span className="tree__alert"> [promise without proof]</span>
+  return <span className="tree__status"> [unproven]</span>
+}
+
 function Details({ node, onClose }: { node: GraphNode; onClose: () => void }) {
   const rows: [string, string | undefined][] = [
     ['id', node.id],
@@ -230,6 +240,8 @@ function Details({ node, onClose }: { node: GraphNode; onClose: () => void }) {
     ['text', node.text],
     ['status', node.status],
     ['covered', node.covered === undefined ? undefined : node.covered ? 'yes' : 'no'],
+    ['proof', node.proof],
+    ['result', node.result],
     ['file', node.file],
   ]
   return (

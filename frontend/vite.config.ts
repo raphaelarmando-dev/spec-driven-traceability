@@ -9,6 +9,8 @@ export default defineConfig({
   test: {
     // DOM simulado para testar componentes
     environment: 'jsdom',
+    // O JSON é o relatório que o Noisy Boy lê para provar os critérios (REQ-012)
+    reporters: ['default', ['json', { outputFile: 'target/vitest-report.json' }]],
     setupFiles: ['./src/test/setup.ts'],
     // CSS importado como texto (?raw) chega inteiro; o resto do CSS segue ignorado
     css: { include: [/\.css\?raw$/] },

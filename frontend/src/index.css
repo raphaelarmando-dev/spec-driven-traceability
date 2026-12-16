@@ -592,6 +592,12 @@ body {
   text-shadow: none;
 }
 
+/* Teste falhando ou promessa sem prova */
+.tree__alert {
+  color: var(--term-warn);
+  font-weight: 700;
+}
+
 .tree__covered {
   color: var(--term-fg);
 }

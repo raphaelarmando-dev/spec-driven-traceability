@@ -46,6 +46,8 @@ public final class GraphJson {
 			if (node.covered() != null) {
 				json.put("covered", node.covered().booleanValue());
 			}
+			putIfPresent(json, "result", node.result());
+			putIfPresent(json, "proof", node.proof());
 			if (node.drift() != null) {
 				writeDrift(json.putArray("drift"), node.drift());
 			}
