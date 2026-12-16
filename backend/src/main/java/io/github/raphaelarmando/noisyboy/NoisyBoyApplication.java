@@ -10,6 +10,7 @@ import java.util.Set;
 import io.github.raphaelarmando.noisyboy.cli.CheckCommand;
 import io.github.raphaelarmando.noisyboy.cli.GraphCommand;
 import io.github.raphaelarmando.noisyboy.cli.ImpactCommand;
+import io.github.raphaelarmando.noisyboy.cli.InitCommand;
 import io.github.raphaelarmando.noisyboy.cli.PlanCommand;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -18,7 +19,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class NoisyBoyApplication {
 
 	private static final Set<String> COMMANDS = Set.of(GraphCommand.NAME, PlanCommand.NAME, ImpactCommand.NAME,
-			CheckCommand.NAME);
+			CheckCommand.NAME, InitCommand.NAME);
 
 	public static void main(String[] args) {
 		// Linha de comando: responde e termina, sem iniciar o Spring
@@ -32,6 +33,7 @@ public class NoisyBoyApplication {
 				case GraphCommand.NAME -> GraphCommand.run(rest, out, err);
 				case PlanCommand.NAME -> PlanCommand.run(rest, out, err);
 				case CheckCommand.NAME -> CheckCommand.run(rest, out, err);
+				case InitCommand.NAME -> InitCommand.run(rest, out, err);
 				default -> ImpactCommand.run(rest, out, err);
 			};
 			out.flush();
