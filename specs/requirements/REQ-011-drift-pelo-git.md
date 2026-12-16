@@ -2,7 +2,7 @@
 id: REQ-011
 title: Drift entre spec e código pelo histórico do git
 type: functional
-status: approved
+status: implemented
 priority: must
 milestone: M2
 depends_on: [REQ-006]
