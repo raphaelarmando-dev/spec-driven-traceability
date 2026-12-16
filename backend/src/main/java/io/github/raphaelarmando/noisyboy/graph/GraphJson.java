@@ -1,5 +1,8 @@
 package io.github.raphaelarmando.noisyboy.graph;
 
+import java.util.List;
+
+import io.github.raphaelarmando.noisyboy.git.DriftCommit;
 import tools.jackson.core.util.DefaultIndenter;
 import tools.jackson.core.util.DefaultPrettyPrinter;
 import tools.jackson.core.util.Separators;
@@ -43,6 +46,9 @@ public final class GraphJson {
 			if (node.covered() != null) {
 				json.put("covered", node.covered().booleanValue());
 			}
+			if (node.drift() != null) {
+				writeDrift(json.putArray("drift"), node.drift());
+			}
 		}
 
 		ArrayNode edges = root.putArray("edges");
@@ -54,6 +60,18 @@ public final class GraphJson {
 		}
 
 		return MAPPER.writeValueAsString(root);
+	}
+
+	private static void writeDrift(ArrayNode array, List<DriftCommit> commits) {
+		for (DriftCommit commit : commits) {
+			ObjectNode json = array.addObject();
+			json.put("commit", commit.commit());
+			json.put("date", commit.date());
+			json.put("author", commit.author());
+			json.put("message", commit.message());
+			ArrayNode files = json.putArray("files");
+			commit.files().forEach(files::add);
+		}
 	}
 
 	// Campo que não se aplica ao tipo do nó fica fora do JSON, em vez de aparecer como null
