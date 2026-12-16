@@ -52,6 +52,7 @@ public final class RepositoryGraph {
 		graph = GraphBuilder.withProof(graph, proof.results());
 		List<String> warnings = new ArrayList<>(history.warnings());
 		warnings.addAll(proof.warnings());
+		graph = graph.withRoot(slashes(folder.toAbsolutePath().normalize()));
 		return new GraphResult(graph, List.of(), warnings);
 	}
 

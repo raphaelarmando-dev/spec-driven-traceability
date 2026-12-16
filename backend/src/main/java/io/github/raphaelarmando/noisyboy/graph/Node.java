@@ -10,26 +10,30 @@ import io.github.raphaelarmando.noisyboy.git.DriftCommit;
 // result (teste) e proof (critério) vêm dos relatórios de teste.
 // drift (tarefa e critério) traz os commits que mudaram o código depois da spec.
 public record Node(String id, NodeType type, String title, String status, String file, String text, Boolean covered,
-		List<DriftCommit> drift, String result, String proof) {
+		List<DriftCommit> drift, String result, String proof, Integer line) {
 
 	public Node {
 		drift = drift == null || drift.isEmpty() ? null : List.copyOf(drift);
 	}
 
 	public Node(String id, NodeType type, String title, String status, String file, String text, Boolean covered) {
-		this(id, type, title, status, file, text, covered, null, null, null);
+		this(id, type, title, status, file, text, covered, null, null, null, null);
 	}
 
 	Node withDrift(List<DriftCommit> commits) {
-		return new Node(id, type, title, status, file, text, covered, commits, result, proof);
+		return new Node(id, type, title, status, file, text, covered, commits, result, proof, line);
 	}
 
 	Node withResult(String value) {
-		return new Node(id, type, title, status, file, text, covered, drift, value, proof);
+		return new Node(id, type, title, status, file, text, covered, drift, value, proof, line);
 	}
 
 	Node withProof(String value) {
-		return new Node(id, type, title, status, file, text, covered, drift, result, value);
+		return new Node(id, type, title, status, file, text, covered, drift, result, value, line);
+	}
+
+	Node withLine(int value) {
+		return new Node(id, type, title, status, file, text, covered, drift, result, proof, value > 0 ? value : null);
 	}
 
 	static Node spec(String id, NodeType type, String title, String status, String file) {

@@ -87,6 +87,40 @@ describe('TraceView', () => {
     expect(screen.getByText('[unproven]')).toBeInTheDocument()
   })
 
+  it('[REQ-008/AC-3] remembers the chosen editor', async () => {
+    answer(200, { ...graph, root: '/repo' })
+    const first = render(<TraceView onBack={() => {}} />)
+    fireEvent.click(await screen.findByRole('button', { name: /REQ-001 Read the specs/ }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Editor' }), { target: { value: 'idea' } })
+    first.unmount()
+
+    render(<TraceView onBack={() => {}} />)
+    fireEvent.click(await screen.findByRole('button', { name: /REQ-001 Read the specs/ }))
+
+    expect(screen.getByRole('link', { name: '[ open in editor ]' })).toHaveAttribute(
+      'href',
+      'idea://open?file=/repo/specs/requirements/REQ-001-x.md',
+    )
+    localStorage.clear()
+  })
+
+  it('[REQ-011/AC-2] shows the commits that caused the drift', async () => {
+    const change = { commit: 'abc1234', date: '2026-01-02T10:00:00Z', author: 'Dev', message: 'change it', files: ['src/Reader.java'] }
+    const nodes = graph.nodes.map((node) => (node.type === 'task' ? { ...node, drift: [change] } : node))
+    answer(200, { ...graph, nodes })
+    render(<TraceView onBack={() => {}} />)
+
+    await screen.findByText(/1 with drift/)
+    expand('REQ-001')
+    expand('REQ-001/AC-1')
+    fireEvent.click(screen.getByRole('button', { name: /TASK-001 Reader/ }))
+
+    const commits = screen.getByRole('region', { name: 'Commits after the spec' })
+    expect(within(commits).getByText('abc1234')).toBeInTheDocument()
+    expect(within(commits).getByText('change it')).toBeInTheDocument()
+    expect(within(commits).getByText('src/Reader.java')).toBeInTheDocument()
+  })
+
   it('[REQ-002/AC-2] the Japanese decorations are hidden from screen readers', async () => {
     answer(200, graph)
     const { container } = render(<TraceView onBack={() => {}} />)

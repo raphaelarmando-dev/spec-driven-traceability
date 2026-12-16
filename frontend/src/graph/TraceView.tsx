@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { editorLink, saveEditor, savedEditor, type Editor } from './editor.ts'
 import { buildTree, summarize, type TreeEntry } from './tree.ts'
 import type { GraphNode, TraceGraph } from './types.ts'
 
@@ -98,7 +99,9 @@ function TraceView({ onBack }: Props) {
         )}
       </section>
 
-      {selected && <Details node={selected} onClose={() => setSelected(null)} />}
+      {selected && load.state === 'ready' && (
+        <Details node={selected} root={load.graph.root} onClose={() => setSelected(null)} />
+      )}
     </main>
   )
 }
@@ -109,6 +112,8 @@ function SummaryLine({ graph }: { graph: TraceGraph }) {
     <p className="terminal__dim">
       {s.requirements} requirements · {s.tasks} tasks · {s.tests} tests · {s.files} files · {s.covered}/
       {s.criteria} criteria covered
+      {s.drifted > 0 && <span className="tree__alert"> · {s.drifted} with drift</span>}
+      {s.broken > 0 && <span className="tree__alert"> · {s.broken} broken</span>}
     </p>
   )
 }
@@ -199,6 +204,7 @@ function Label({ node }: { node: GraphNode }) {
           <span className={node.covered ? 'tree__covered' : 'tree__missing'}>{node.covered ? '[x]' : '[ ]'}</span>{' '}
           {node.id.slice(node.id.indexOf('/') + 1)} <span className="tree__text">{node.text}</span>
           {node.proof && <ProofBadge node={node} />}
+          {node.drift && <span className="tree__alert"> [drift]</span>}
         </>
       )
     case 'task':
@@ -206,6 +212,7 @@ function Label({ node }: { node: GraphNode }) {
         <>
           <span className="tree__kind">task</span> {node.id} <span className="tree__text">{node.title}</span>{' '}
           <span className="tree__status">[{node.status}]</span>
+          {node.drift && <span className="tree__alert"> [drift]</span>}
         </>
       )
     case 'test':
@@ -232,7 +239,13 @@ function ProofBadge({ node }: { node: GraphNode }) {
   return <span className="tree__status"> [unproven]</span>
 }
 
-function Details({ node, onClose }: { node: GraphNode; onClose: () => void }) {
+function Details({ node, root, onClose }: { node: GraphNode; root?: string; onClose: () => void }) {
+  const [editor, setEditor] = useState<Editor>(savedEditor)
+  const link = editorLink(editor, root, node.file, node.line)
+  const choose = (value: Editor) => {
+    saveEditor(value)
+    setEditor(value)
+  }
   const rows: [string, string | undefined][] = [
     ['id', node.id],
     ['type', node.type],
@@ -262,6 +275,33 @@ function Details({ node, onClose }: { node: GraphNode; onClose: () => void }) {
             </div>
           ))}
       </dl>
+      {link && (
+        <p className="details__open">
+          <a className="terminal__button" href={link}>
+            [ open in editor ]
+          </a>
+          <select aria-label="Editor" value={editor} onChange={(event) => choose(event.target.value as Editor)}>
+            <option value="vscode">VS Code</option>
+            <option value="idea">IntelliJ</option>
+          </select>
+        </p>
+      )}
+      {node.drift && (
+        <section className="details__drift" aria-label="Commits after the spec">
+          <p className="tree__alert">changed after the spec</p>
+          <ul>
+            {node.drift.map((change) => (
+              <li key={change.commit}>
+                <p>
+                  <strong>{change.commit}</strong> {change.date.slice(0, 10)} {change.author}
+                </p>
+                <p className="details__text">{change.message}</p>
+                <p className="tree__status">{change.files.join(', ')}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </aside>
   )
 }

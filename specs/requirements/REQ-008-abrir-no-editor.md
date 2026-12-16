@@ -2,7 +2,7 @@
 id: REQ-008
 title: Abrir o item no editor
 type: functional
-status: approved
+status: implemented
 priority: should
 milestone: M1
 depends_on: [REQ-007]
