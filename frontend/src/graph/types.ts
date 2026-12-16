@@ -8,6 +8,8 @@ export interface GraphNode {
   status?: string
   file?: string
   text?: string
+  result?: 'passed' | 'failed' | 'skipped' | 'not_run' | 'stale'
+  proof?: 'proven' | 'broken' | 'unproven'
   covered?: boolean
 }
 

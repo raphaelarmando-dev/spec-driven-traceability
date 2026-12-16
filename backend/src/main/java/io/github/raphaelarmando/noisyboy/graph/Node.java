@@ -7,20 +7,29 @@ import io.github.raphaelarmando.noisyboy.git.DriftCommit;
 // Nó do grafo. Os campos que não se aplicam ao tipo ficam null e não aparecem no JSON:
 // requisito e tarefa têm title, status e file; critério tem text e covered; teste tem title e file;
 // arquivo tem só file.
+// result (teste) e proof (critério) vêm dos relatórios de teste.
 // drift (tarefa e critério) traz os commits que mudaram o código depois da spec.
 public record Node(String id, NodeType type, String title, String status, String file, String text, Boolean covered,
-		List<DriftCommit> drift) {
+		List<DriftCommit> drift, String result, String proof) {
 
 	public Node {
 		drift = drift == null || drift.isEmpty() ? null : List.copyOf(drift);
 	}
 
 	public Node(String id, NodeType type, String title, String status, String file, String text, Boolean covered) {
-		this(id, type, title, status, file, text, covered, null);
+		this(id, type, title, status, file, text, covered, null, null, null);
 	}
 
 	Node withDrift(List<DriftCommit> commits) {
-		return new Node(id, type, title, status, file, text, covered, commits);
+		return new Node(id, type, title, status, file, text, covered, commits, result, proof);
+	}
+
+	Node withResult(String value) {
+		return new Node(id, type, title, status, file, text, covered, drift, value, proof);
+	}
+
+	Node withProof(String value) {
+		return new Node(id, type, title, status, file, text, covered, drift, result, value);
 	}
 
 	static Node spec(String id, NodeType type, String title, String status, String file) {

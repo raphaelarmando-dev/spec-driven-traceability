@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import io.github.raphaelarmando.noisyboy.git.DriftCommit;
 import io.github.raphaelarmando.noisyboy.git.FileChange;
 import io.github.raphaelarmando.noisyboy.marker.TestMarker;
+import io.github.raphaelarmando.noisyboy.proof.TestResult;
 import io.github.raphaelarmando.noisyboy.spec.Criterion;
 import io.github.raphaelarmando.noisyboy.spec.Requirement;
 import io.github.raphaelarmando.noisyboy.spec.SpecSet;
@@ -52,6 +53,36 @@ public final class GraphBuilder {
 			.map(node -> byNode.containsKey(node.id()) ? node.withDrift(newestFirst(byNode.get(node.id()))) : node)
 			.toList();
 		return new Graph(graph.schemaVersion(), nodes, graph.edges());
+	}
+
+	// Provado: tem teste e todos passaram. Quebrado: algum falhou. O resto é promessa sem prova.
+	public static Graph withProof(Graph graph, Map<String, TestResult> results) {
+		if (results.isEmpty()) {
+			return graph;
+		}
+		List<Node> nodes = graph.nodes().stream().map(node -> {
+			if (node.type() == NodeType.TEST) {
+				return node.withResult(results.getOrDefault(node.id(), TestResult.NOT_RUN).value());
+			}
+			if (node.type() != NodeType.CRITERION) {
+				return node;
+			}
+			List<TestResult> own = graph.edges()
+				.stream()
+				.filter(edge -> edge.type() == EdgeType.TESTED_BY && edge.from().equals(node.id()))
+				.map(edge -> results.getOrDefault(edge.to(), TestResult.NOT_RUN))
+				.toList();
+			return node.withProof(proofOf(own));
+		}).toList();
+		return new Graph(graph.schemaVersion(), nodes, graph.edges());
+	}
+
+	private static String proofOf(List<TestResult> results) {
+		if (results.contains(TestResult.FAILED)) {
+			return "broken";
+		}
+		boolean proven = !results.isEmpty() && results.stream().allMatch(result -> result == TestResult.PASSED);
+		return proven ? "proven" : "unproven";
 	}
 
 	private static List<DriftCommit> newestFirst(Map<String, DriftCommit> commits) {
