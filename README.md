@@ -20,7 +20,7 @@ The repository is named `spec-driven-traceability`; **Noisy Boy** is the name of
 
 ## Status
 
-Pre-alpha, milestone M1 (the graph) in progress. Today the project has:
+Pre-alpha. The graph (M1) and most of the check (M2) work. Today the project has:
 
 - a `graph` command that reads the specs of a repository and prints the traceability graph as JSON, including which tests prove each acceptance criterion and which files each task changed;
 - a `plan` command with the order of the tasks and the critical path of a milestone;
@@ -30,7 +30,7 @@ Pre-alpha, milestone M1 (the graph) in progress. Today the project has:
 - a React frontend with the Noisy Boy home screen, served by the backend from a single jar;
 - tests for both sides, local git hooks, and a CI that lints, scans for secrets, builds and tests every push.
 
-The drift check is **not built yet**.
+It also detects drift from the git history, proves criteria with the test reports, shows both on screen with a link to open each item in the editor, and has `init` and `check` commands. The interface is in English or Portuguese.
 
 ## How it will work
 
@@ -80,6 +80,22 @@ java -jar target/noisy-boy-0.1.0-SNAPSHOT.jar graph ..
 ```
 
 It prints the JSON and exits without starting the web server. If a spec has a problem, it prints every error to standard error instead of the JSON. Exit codes: `0` success, `1` errors in the specs, `2` wrong usage. The format is described in [`specs/README.md`](specs/README.md#graph-format-json).
+
+### Start in another project
+
+The `init` command creates `specs/` with an example requirement and task, and never overwrites anything:
+
+```
+java -jar target/noisy-boy-0.1.0-SNAPSHOT.jar init <folder>
+```
+
+### Check for drift and broken criteria
+
+The `check` command lists code that changed after its spec and criteria with failing tests, and exits with `1` when there is any, so a CI can block the merge. Run it after the tests, so it can read their reports:
+
+```
+java -jar target/noisy-boy-0.1.0-SNAPSHOT.jar check ..
+```
 
 ### Plan the work
 

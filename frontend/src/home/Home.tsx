@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { summarize, type Summary } from '../graph/tree.ts'
 import type { TraceGraph } from '../graph/types.ts'
+import { useText } from '../i18n.ts'
+import LanguageButton from '../LanguageButton.tsx'
 import Blueprint from './Blueprint.tsx'
 import Radar from './Radar.tsx'
 
@@ -18,10 +20,16 @@ const stream = Array.from({ length: 24 }, (_, i) => {
 // Tela inicial em estilo HUD: prancha técnica no centro e os números reais do repositório ao lado
 function Home({ onOpenGraph }: Props) {
   const summary = useSummary()
+  const t = useText()
 
   return (
     <main className="terminal hud">
       <div className="hud__frame">
+        {/* Fora do cabeçalho: ele é enfeite e fica escondido do leitor de tela */}
+        <div className="hud__language">
+          <LanguageButton />
+        </div>
+
         <header className="hud__top" aria-hidden="true">
           <span>SYS // NOISY-BOY</span>
           <span className="stamp" lang="ja" aria-hidden="true">
@@ -52,12 +60,14 @@ function Home({ onOpenGraph }: Props) {
             <p className="katakana" lang="ja" aria-hidden="true">
               ノイジーボーイ
             </p>
-            <p className="tagline">Spec-driven traceability</p>
+            <p className="tagline">{t('Spec-driven traceability')}</p>
 
             <Stats summary={summary} />
 
             <button type="button" className="led-button" onClick={onOpenGraph}>
-              <span aria-hidden="true">[ </span>Graph<span aria-hidden="true"> ]</span>
+              <span aria-hidden="true">[ </span>
+              {t('Graph')}
+              <span aria-hidden="true"> ]</span>
             </button>
 
             {/* Espaço reservado para a figura, até existir um desenho autoral */}
@@ -80,37 +90,38 @@ function Home({ onOpenGraph }: Props) {
 }
 
 function Stats({ summary }: { summary: Summary | 'offline' | undefined }) {
+  const t = useText()
   if (summary === undefined) {
-    return <p className="hud__status">scanning repository…</p>
+    return <p className="hud__status">{t('scanning repository…')}</p>
   }
   if (summary === 'offline') {
-    return <p className="hud__status">repository offline</p>
+    return <p className="hud__status">{t('repository offline')}</p>
   }
   const percent = summary.criteria === 0 ? 0 : Math.round((summary.covered / summary.criteria) * 100)
   const filled = Math.round(percent / 10)
   return (
-    <dl className="hud__stats" aria-label="Repository status">
+    <dl className="hud__stats" aria-label={t('Repository status')}>
       <div>
-        <dt>requirements</dt>
+        <dt>{t('requirements')}</dt>
         <dd>{summary.requirements}</dd>
       </div>
       <div>
-        <dt>tasks</dt>
+        <dt>{t('tasks')}</dt>
         <dd>{summary.tasks}</dd>
       </div>
       <div>
-        <dt>tests</dt>
+        <dt>{t('tests')}</dt>
         <dd>{summary.tests}</dd>
       </div>
       <div>
-        <dt>files</dt>
+        <dt>{t('files')}</dt>
         <dd>{summary.files}</dd>
       </div>
       <div className="hud__coverage">
-        <dt>coverage</dt>
+        <dt>{t('coverage')}</dt>
         <dd>
           <span aria-hidden="true">{'█'.repeat(filled) + '░'.repeat(10 - filled)} </span>
-          {summary.covered}/{summary.criteria} criteria ({percent}%)
+          {summary.covered}/{summary.criteria} {t('criteria')} ({percent}%)
         </dd>
       </div>
     </dl>

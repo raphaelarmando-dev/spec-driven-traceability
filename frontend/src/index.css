@@ -663,3 +663,12 @@ body {
   padding: 0;
   overflow-wrap: anywhere;
 }
+
+.language {
+  margin-left: auto;
+}
+
+.hud__language {
+  display: flex;
+  justify-content: flex-end;
+}
