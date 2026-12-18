@@ -25,6 +25,8 @@ Como mantenedor, quero saber quais tarefas e critérios estão com drift, ver o 
 - **AC-3:** Dado um item com drift, quando a spec é atualizada num commit novo, então o drift daquele item some.
 - **AC-4:** Dada, num arquivo Java ou TypeScript, uma mudança só de formatação ou de comentário (o mesmo código depois de remover espaços e comentários), quando o drift é calculado, então ela não conta como drift.
 - **AC-5:** Dado o comando `check`, quando existe drift, então ele lista cada item e termina com código de saída diferente de 0, para o CI poder bloquear o merge.
+- **AC-6:** Dado um arquivo de build ou de configuração compartilhado (como `pom.xml`, `package.json` ou `application.properties`), quando ele muda depois da spec de uma tarefa, então isso não conta como drift dela, porque ele muda por qualquer tarefa.
+- **AC-7:** Dado um commit que muda o código de uma tarefa e também a spec de outra tarefa ou requisito, quando o drift é calculado, então ele não conta como drift: é a entrega de outra tarefa. Só conta a mudança feita em commit que não mexe em spec nenhuma.
 
 ## Fora de escopo
 

@@ -83,6 +83,20 @@ class DriftReaderTest {
 	}
 
 	@Test
+	@Tag("REQ-011/AC-7")
+	void aCommitThatDeliversAnotherTaskIsNotDriftButAPlainChangeIs() throws Exception {
+		deliverTask();
+		commit("deliver another task", Map.of("specs/other.md", "spec", "Code.java", "class Code { int a = 2; }"));
+
+		assertThat(drift()).isEmpty();
+
+		commit("plain edit", Map.of("Code.java", "class Code { int a = 3; }"));
+
+		assertThat(drift().get("TASK-001")).singleElement()
+			.satisfies(commit -> assertThat(commit.message()).isEqualTo("plain edit"));
+	}
+
+	@Test
 	@Tag("REQ-011/AC-4")
 	void formattingAndCommentsAreNotDrift() throws Exception {
 		deliverTask();
