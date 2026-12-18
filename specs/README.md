@@ -200,4 +200,5 @@ For agent orchestrators (REQ-010). Read-only; every answer has `schemaVersion` (
 
 - `GET /api/tasks/ready`: `tasks`, the tasks with status `todo` whose dependencies are all `done` (`id`, `title`, `status`, `file`).
 - `GET /api/tasks/{id}/context`: `task`, `requirements`, `criteria` (each with `text`, `covered`, optional `proof` and its `tests`), `dependencies` (each with `done`) and `files`.
+- `GET /api/tasks/{id}/verification`: `criteria` (each with `hasTest`, `tests` and optional `proof`), `deliverable` and `missing`, the list of what still blocks the task from being `done` (dependencies not done, criteria without a test, criteria with a failing test).
 - An unknown task answers `404`; specs with errors answer `422` with `errors`, like the graph.

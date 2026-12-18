@@ -39,6 +39,15 @@ class AgentApiIntegrationTest {
 	}
 
 	@Test
+	@Tag("REQ-010/AC-2")
+	void answersTheVerificationOfARealTask() throws IOException, InterruptedException {
+		HttpResponse<String> verification = get("/api/tasks/TASK-028/verification");
+
+		assertThat(verification.statusCode()).isEqualTo(200);
+		assertThat(verification.body()).contains("\"deliverable\"", "\"missing\"");
+	}
+
+	@Test
 	@Tag("REQ-010/AC-3")
 	void answersTheReadyTasks() throws IOException, InterruptedException {
 		HttpResponse<String> ready = get("/api/tasks/ready");

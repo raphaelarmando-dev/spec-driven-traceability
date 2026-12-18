@@ -61,6 +61,23 @@ public final class AgentJson {
 		return MAPPER.writeValueAsString(root);
 	}
 
+	public static String verification(AgentContract.Verification verification) {
+		ObjectNode root = start();
+		item(root.putObject("task"), verification.task());
+		ArrayNode criteria = root.putArray("criteria");
+		for (AgentContract.CriterionCheck check : verification.criteria()) {
+			ObjectNode json = criteria.addObject();
+			json.put("id", check.criterion().id());
+			json.put("hasTest", check.tests() > 0);
+			json.put("tests", check.tests());
+			putIfPresent(json, "proof", check.criterion().proof());
+		}
+		root.put("deliverable", verification.deliverable());
+		ArrayNode missing = root.putArray("missing");
+		verification.missing().forEach(missing::add);
+		return MAPPER.writeValueAsString(root);
+	}
+
 	public static String ready(List<Node> tasks) {
 		ObjectNode root = start();
 		ArrayNode array = root.putArray("tasks");
