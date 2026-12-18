@@ -54,6 +54,32 @@ class AgentContractTest {
 	}
 
 	@Test
+	@Tag("REQ-010/AC-2")
+	void verificationListsWhatBlocksTheTask() throws Exception {
+		// TASK-002: dependência done e o AC-1 tem teste, então a entrega está completa
+		assertThat(contract.verification("TASK-002").orElseThrow().deliverable()).isTrue();
+
+		// TASK-005 depende da TASK-003 (todo) e cobre o AC-2, que não tem teste
+		List<Node> nodes = new java.util.ArrayList<>(NODES);
+		nodes.add(node("REQ-001/AC-2", NodeType.CRITERION, null, null, null, "outro", false));
+		nodes.add(node("TASK-005", NodeType.TASK, "Quinta", "todo", "t5.md", null, null));
+		List<Edge> edges = new java.util.ArrayList<>(EDGES);
+		edges.add(new Edge("TASK-005", "REQ-001/AC-2", EdgeType.COVERS));
+		edges.add(new Edge("TASK-005", "TASK-003", EdgeType.DEPENDS_ON));
+
+		AgentContract.Verification verification = new AgentContract(new Graph(Graph.SCHEMA_VERSION, nodes, edges))
+			.verification("TASK-005")
+			.orElseThrow();
+
+		assertThat(verification.deliverable()).isFalse();
+		assertThat(verification.missing()).containsExactly("TASK-003 is not done",
+				"REQ-001/AC-2 has no test with its marker");
+		JsonNode json = new JsonMapper().readTree(AgentJson.verification(verification));
+		assertThat(json.path("criteria").get(0).path("hasTest").asBoolean()).isFalse();
+		assertThat(json.path("deliverable").asBoolean()).isFalse();
+	}
+
+	@Test
 	@Tag("REQ-010/AC-3")
 	void readyListsOnlyTodoTasksWhoseDependenciesAreDone() {
 		// TASK-002 (dependência done) e TASK-004 (sem dependência); a TASK-003 espera a TASK-002; a TASK-001 já está done

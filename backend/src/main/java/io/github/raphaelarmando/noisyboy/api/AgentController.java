@@ -40,6 +40,11 @@ public class AgentController {
 		return answer(contract -> contract.context(id).map(AgentJson::context), id);
 	}
 
+	@GetMapping(path = "/{id}/verification", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<?> verification(@PathVariable String id) {
+		return answer(contract -> contract.verification(id).map(AgentJson::verification), id);
+	}
+
 	private ResponseEntity<?> answer(java.util.function.Function<AgentContract, Optional<String>> action, String id) {
 		GraphResult result = RepositoryGraph.read(repository);
 		if (result.hasErrors()) {

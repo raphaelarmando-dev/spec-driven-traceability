@@ -2,7 +2,7 @@
 id: REQ-010
 title: Contrato para agentes de IA e orquestradores
 type: functional
-status: approved
+status: implemented
 priority: should
 milestone: M3
 depends_on: [REQ-004, REQ-009]

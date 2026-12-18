@@ -49,6 +49,40 @@ public final class AgentContract {
 				targets(taskId, EdgeType.DEPENDS_ON), targets(taskId, EdgeType.CHANGED)));
 	}
 
+	// Um critério coberto pela tarefa e quantos testes têm o marcador dele
+	public record CriterionCheck(Node criterion, int tests) {
+	}
+
+	// missing: tudo o que impede a tarefa de virar done; vazio quando a entrega está completa
+	public record Verification(Node task, List<CriterionCheck> criteria, List<String> missing) {
+
+		public boolean deliverable() {
+			return missing.isEmpty();
+		}
+	}
+
+	public Optional<Verification> verification(String taskId) {
+		return context(taskId).map(context -> {
+			List<String> missing = new ArrayList<>();
+			context.dependencies()
+				.stream()
+				.filter(dependency -> !"done".equals(dependency.status()))
+				.forEach(dependency -> missing.add(dependency.id() + " is not done"));
+			List<CriterionCheck> checks = new ArrayList<>();
+			for (CriterionContext criterion : context.criteria()) {
+				String id = criterion.criterion().id();
+				checks.add(new CriterionCheck(criterion.criterion(), criterion.tests().size()));
+				if (criterion.tests().isEmpty()) {
+					missing.add(id + " has no test with its marker");
+				}
+				else if ("broken".equals(criterion.criterion().proof())) {
+					missing.add(id + " has a failing test");
+				}
+			}
+			return new Verification(context.task(), checks, missing);
+		});
+	}
+
 	// Tarefas que um agente pode começar: todo, com todas as dependências done
 	public List<Node> ready() {
 		return graph.nodes()
