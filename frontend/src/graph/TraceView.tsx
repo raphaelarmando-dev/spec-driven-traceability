@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useText } from '../i18n.ts'
+import LanguageButton from '../LanguageButton.tsx'
 import { editorLink, saveEditor, savedEditor, type Editor } from './editor.ts'
 import { buildTree, summarize, type TreeEntry } from './tree.ts'
 import type { GraphNode, TraceGraph } from './types.ts'
@@ -14,6 +16,7 @@ interface Props {
 
 // Tela de rastreabilidade: busca GET /api/graph e mostra uma árvore por requisito, como o "tree" do terminal
 function TraceView({ onBack }: Props) {
+  const t = useText()
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [selected, setSelected] = useState<GraphNode | null>(null)
   // Itens abertos, pelo caminho na árvore: a mesma tarefa pode aparecer sob vários critérios
@@ -44,15 +47,16 @@ function TraceView({ onBack }: Props) {
     <main className="terminal">
       <header className="terminal__bar">
         <button type="button" className="terminal__button" onClick={onBack}>
-          [esc] home
+          {t('[esc] home')}
         </button>
-        <h1 className="terminal__title">Traceability</h1>
+        <h1 className="terminal__title">{t('Traceability')}</h1>
         <span className="terminal__ja" lang="ja" aria-hidden="true">
           追跡記録
         </span>
         <span className="stamp" lang="ja" aria-hidden="true">
           機密
         </span>
+        <LanguageButton />
       </header>
 
       <section className="terminal__screen">
@@ -63,11 +67,11 @@ function TraceView({ onBack }: Props) {
           </span>
         </p>
 
-        {load.state === 'loading' && <p className="terminal__dim">reading specs, tests and git history…</p>}
+        {load.state === 'loading' && <p className="terminal__dim">{t('reading specs, tests and git history…')}</p>}
 
         {load.state === 'failed' && (
           <div role="alert" className="terminal__errors">
-            <p>error: the graph could not be built</p>
+            <p>{t('error: the graph could not be built')}</p>
             <ul>
               {load.errors.map((error) => (
                 <li key={error}>{error}</li>
@@ -79,7 +83,7 @@ function TraceView({ onBack }: Props) {
         {load.state === 'ready' && (
           <>
             <SummaryLine graph={load.graph} />
-            <ul className="tree" aria-label="Traceability tree">
+            <ul className="tree" aria-label={t('Traceability tree')}>
               {tree.map((entry, index) => (
                 <TreeLine
                   key={entry.node.id}
@@ -107,13 +111,13 @@ function TraceView({ onBack }: Props) {
 }
 
 function SummaryLine({ graph }: { graph: TraceGraph }) {
+  const t = useText()
   const s = summarize(graph)
   return (
     <p className="terminal__dim">
-      {s.requirements} requirements · {s.tasks} tasks · {s.tests} tests · {s.files} files · {s.covered}/
-      {s.criteria} criteria covered
-      {s.drifted > 0 && <span className="tree__alert"> · {s.drifted} with drift</span>}
-      {s.broken > 0 && <span className="tree__alert"> · {s.broken} broken</span>}
+      {`${s.requirements} ${t('requirements')} · ${s.tasks} ${t('tasks')} · ${s.tests} ${t('tests')} · ${s.files} ${t('files')} · ${s.covered}/${s.criteria} ${t('criteria covered')}`}
+      {s.drifted > 0 && <span className="tree__alert"> · {s.drifted} {t('with drift')}</span>}
+      {s.broken > 0 && <span className="tree__alert"> · {s.broken} {t('broken')}</span>}
     </p>
   )
 }
@@ -191,6 +195,7 @@ function TreeLine({ entry, path, prefix, last, root, open, onToggle, onSelect, s
 
 // Texto de cada tipo de item, em colunas curtas como num terminal
 function Label({ node }: { node: GraphNode }) {
+  const t = useText()
   switch (node.type) {
     case 'requirement':
       return (
@@ -204,7 +209,7 @@ function Label({ node }: { node: GraphNode }) {
           <span className={node.covered ? 'tree__covered' : 'tree__missing'}>{node.covered ? '[x]' : '[ ]'}</span>{' '}
           {node.id.slice(node.id.indexOf('/') + 1)} <span className="tree__text">{node.text}</span>
           {node.proof && <ProofBadge node={node} />}
-          {node.drift && <span className="tree__alert"> [drift]</span>}
+          {node.drift && <span className="tree__alert"> {t('[drift]')}</span>}
         </>
       )
     case 'task':
@@ -212,7 +217,7 @@ function Label({ node }: { node: GraphNode }) {
         <>
           <span className="tree__kind">task</span> {node.id} <span className="tree__text">{node.title}</span>{' '}
           <span className="tree__status">[{node.status}]</span>
-          {node.drift && <span className="tree__alert"> [drift]</span>}
+          {node.drift && <span className="tree__alert"> {t('[drift]')}</span>}
         </>
       )
     case 'test':
@@ -233,13 +238,15 @@ function Label({ node }: { node: GraphNode }) {
 
 // Coberto (tarefa done) sem prova é o destaque: uma promessa que nenhum teste confirma
 function ProofBadge({ node }: { node: GraphNode }) {
-  if (node.proof === 'proven') return <span className="tree__covered"> [proven]</span>
-  if (node.proof === 'broken') return <span className="tree__alert"> [broken]</span>
-  if (node.covered) return <span className="tree__alert"> [promise without proof]</span>
-  return <span className="tree__status"> [unproven]</span>
+  const t = useText()
+  if (node.proof === 'proven') return <span className="tree__covered"> {t('[proven]')}</span>
+  if (node.proof === 'broken') return <span className="tree__alert"> {t('[broken]')}</span>
+  if (node.covered) return <span className="tree__alert"> {t('[promise without proof]')}</span>
+  return <span className="tree__status"> {t('[unproven]')}</span>
 }
 
 function Details({ node, root, onClose }: { node: GraphNode; root?: string; onClose: () => void }) {
+  const t = useText()
   const [editor, setEditor] = useState<Editor>(savedEditor)
   const link = editorLink(editor, root, node.file, node.line)
   const choose = (value: Editor) => {
@@ -258,10 +265,10 @@ function Details({ node, root, onClose }: { node: GraphNode; root?: string; onCl
     ['file', node.file],
   ]
   return (
-    <aside className="details" aria-label="Item details">
+    <aside className="details" aria-label={t('Item details')}>
       <div className="details__head">
-        <span>── details ──</span>
-        <button type="button" className="terminal__button" onClick={onClose} aria-label="Close details">
+        <span>{t('── details ──')}</span>
+        <button type="button" className="terminal__button" onClick={onClose} aria-label={t('Close details')}>
           [x]
         </button>
       </div>
@@ -278,7 +285,7 @@ function Details({ node, root, onClose }: { node: GraphNode; root?: string; onCl
       {link && (
         <p className="details__open">
           <a className="terminal__button" href={link}>
-            [ open in editor ]
+            {t('[ open in editor ]')}
           </a>
           <select aria-label="Editor" value={editor} onChange={(event) => choose(event.target.value as Editor)}>
             <option value="vscode">VS Code</option>
@@ -287,8 +294,8 @@ function Details({ node, root, onClose }: { node: GraphNode; root?: string; onCl
         </p>
       )}
       {node.drift && (
-        <section className="details__drift" aria-label="Commits after the spec">
-          <p className="tree__alert">changed after the spec</p>
+        <section className="details__drift" aria-label={t('Commits after the spec')}>
+          <p className="tree__alert">{t('changed after the spec')}</p>
           <ul>
             {node.drift.map((change) => (
               <li key={change.commit}>
