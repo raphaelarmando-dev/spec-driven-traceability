@@ -193,3 +193,11 @@ The `impact` command and `GET /api/impact?id=...` answer what a change to a requ
 - From a file, it follows the tasks that changed it, then the criteria and requirements they cover or implement.
 - `depends_on` is not followed: the question is what is linked to the item, not what comes after it.
 - `path` starts at `id` and ends at the affected item, using the shortest way. Items come in the same order as the graph nodes.
+
+## Agent contract (JSON)
+
+For agent orchestrators (REQ-010). Read-only; every answer has `schemaVersion` (currently 1).
+
+- `GET /api/tasks/ready`: `tasks`, the tasks with status `todo` whose dependencies are all `done` (`id`, `title`, `status`, `file`).
+- `GET /api/tasks/{id}/context`: `task`, `requirements`, `criteria` (each with `text`, `covered`, optional `proof` and its `tests`), `dependencies` (each with `done`) and `files`.
+- An unknown task answers `404`; specs with errors answer `422` with `errors`, like the graph.
