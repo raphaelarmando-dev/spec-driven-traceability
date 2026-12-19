@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import io.github.raphaelarmando.noisyboy.git.CodeFiles;
 import io.github.raphaelarmando.noisyboy.git.DriftReader;
 import io.github.raphaelarmando.noisyboy.git.FileChange;
 import io.github.raphaelarmando.noisyboy.git.GitHistoryReader;
@@ -56,7 +57,7 @@ public final class RepositoryGraph {
 		return new GraphResult(graph, List.of(), warnings);
 	}
 
-	// Specs e código de cada tarefa. Documentação, imagens e lock files mudam sem mudar o comportamento.
+	// Specs e código de cada tarefa; o que conta como código está em CodeFiles
 	private static List<TaskFiles> taskFiles(SpecSet specs, List<FileChange> changes) {
 		Map<String, String> requirementFiles = specs.requirements()
 			.stream()
@@ -68,15 +69,10 @@ public final class RepositoryGraph {
 			Set<String> code = changes.stream()
 				.filter(change -> change.taskId().equals(task.id()))
 				.map(FileChange::file)
-				.filter(RepositoryGraph::isCode)
+				.filter(CodeFiles::count)
 				.collect(Collectors.toSet());
 			return new TaskFiles(task.id(), own, code);
 		}).filter(task -> !task.code().isEmpty()).toList();
-	}
-
-	private static boolean isCode(String file) {
-		return !file.startsWith("specs/") && !file.matches("(?i).*\\.(md|png|jpg|jpeg|gif|svg|webp)")
-				&& !file.endsWith("package-lock.json");
 	}
 
 	private static String slashes(Path file) {

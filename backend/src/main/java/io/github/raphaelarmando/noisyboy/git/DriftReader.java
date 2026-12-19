@@ -22,7 +22,7 @@ import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 import org.eclipse.jgit.util.io.NullOutputStream;
 
 // Drift: código de uma tarefa que mudou depois da última mudança nas specs dela.
-// Anda pela main do commit mais novo para o mais antigo. Cada tarefa junta os commits que mudaram o
+// Commits que mexem em qualquer spec não contam: são entregas de tarefas. Anda pela main do commit mais novo para o mais antigo. Cada tarefa junta os commits que mudaram o
 // código dela até encontrar um que mudou a spec; ali a busca dela termina.
 public final class DriftReader {
 
@@ -65,6 +65,8 @@ public final class DriftReader {
 					break;
 				}
 				List<DiffEntry> entries = entries(repository, diff, commit);
+				// Commit que também mexe em alguma spec entrega outra tarefa: o código mudou com spec, não à toa
+				boolean specDriven = entries.stream().anyMatch(entry -> path(entry).startsWith("specs/"));
 				Map<String, Boolean> meaningful = new HashMap<>();
 				for (var iterator = open.iterator(); iterator.hasNext();) {
 					TaskFiles task = iterator.next();
@@ -74,6 +76,9 @@ public final class DriftReader {
 						if (commits != null) {
 							found.put(task.taskId(), List.copyOf(commits));
 						}
+						continue;
+					}
+					if (specDriven) {
 						continue;
 					}
 					List<String> changed = new ArrayList<>();
