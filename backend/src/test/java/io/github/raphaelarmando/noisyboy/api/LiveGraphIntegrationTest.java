@@ -10,6 +10,7 @@ import java.net.http.HttpResponse;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -23,6 +24,7 @@ class LiveGraphIntegrationTest {
 
 	@Test
 	@Tag("REQ-009/AC-2")
+	@Timeout(15)
 	void theEventsEndpointOpensAnEventStream() throws IOException, InterruptedException {
 		HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/graph/events"))
 			.build();
