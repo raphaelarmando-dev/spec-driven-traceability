@@ -21,15 +21,37 @@ function TraceView({ onBack }: Props) {
   const [selected, setSelected] = useState<GraphNode | null>(null)
   // Itens abertos, pelo caminho na árvore: a mesma tarefa pode aparecer sob vários critérios
   const [open, setOpen] = useState<Set<string>>(new Set())
+  // Erros das specs avisados ao vivo: o último grafo válido continua na tela (REQ-009)
+  const [liveErrors, setLiveErrors] = useState<string[]>([])
 
   useEffect(() => {
     let active = true
-    fetchGraph().then((result) => {
-      if (active) setLoad(result)
-    })
+    const refresh = () =>
+      fetchGraph().then((result) => {
+        if (!active) return
+        setLoad(result)
+        setLiveErrors([])
+        // O item aberto no painel acompanha o grafo novo
+        if (result.state === 'ready') {
+          setSelected((current) => result.graph.nodes.find((node) => node.id === current?.id) ?? null)
+        }
+      })
+    refresh()
+
+    // Server-Sent Events: o servidor avisa quando uma spec, um teste ou a main mudam
+    let events: EventSource | undefined
+    if (typeof EventSource !== 'undefined') {
+      events = new EventSource('/api/graph/events')
+      events.addEventListener('graph', (event) => {
+        const body = JSON.parse((event as MessageEvent<string>).data) as { errors?: string[] }
+        if (body.errors) setLiveErrors(body.errors)
+        else refresh()
+      })
+    }
     // Ignora a resposta se a tela fechou antes dela chegar
     return () => {
       active = false
+      events?.close()
     }
   }, [])
 
@@ -74,6 +96,17 @@ function TraceView({ onBack }: Props) {
             <p>{t('error: the graph could not be built')}</p>
             <ul>
               {load.errors.map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {liveErrors.length > 0 && (
+          <div role="status" className="terminal__errors">
+            <p>{t('the specs have errors, showing the last valid graph')}</p>
+            <ul>
+              {liveErrors.map((error) => (
                 <li key={error}>{error}</li>
               ))}
             </ul>

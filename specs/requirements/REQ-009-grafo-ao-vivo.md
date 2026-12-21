@@ -2,7 +2,7 @@
 id: REQ-009
 title: Grafo ao vivo
 type: functional
-status: approved
+status: implemented
 priority: should
 milestone: M3
 depends_on: [REQ-004, REQ-007]

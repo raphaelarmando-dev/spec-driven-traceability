@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import TraceView from './TraceView.tsx'
 import type { TraceGraph } from './types.ts'
@@ -119,6 +119,75 @@ describe('TraceView', () => {
     expect(within(commits).getByText('abc1234')).toBeInTheDocument()
     expect(within(commits).getByText('change it')).toBeInTheDocument()
     expect(within(commits).getByText('src/Reader.java')).toBeInTheDocument()
+  })
+
+  describe('live updates', () => {
+    class FakeEventSource {
+      static last: FakeEventSource
+      listeners = new Map<string, (event: MessageEvent<string>) => void>()
+      closed = false
+      url: string
+      constructor(url: string) {
+        this.url = url
+        FakeEventSource.last = this
+      }
+      addEventListener(name: string, listener: (event: MessageEvent<string>) => void) {
+        this.listeners.set(name, listener)
+      }
+      close() {
+        this.closed = true
+      }
+      emit(data: unknown) {
+        this.listeners.get('graph')?.({ data: JSON.stringify(data) } as MessageEvent<string>)
+      }
+    }
+
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('[REQ-009/AC-1] shows the new graph when the server reports a change, without reloading', async () => {
+      const renamed = {
+        ...graph,
+        nodes: graph.nodes.map((node) => (node.id === 'REQ-001' ? { ...node, title: 'Renamed spec' } : node)),
+      }
+      const responses = [graph, renamed]
+      vi.stubGlobal('EventSource', FakeEventSource)
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response(JSON.stringify(responses.shift() ?? renamed))),
+      )
+      render(<TraceView onBack={() => {}} />)
+      await screen.findByText('Read the specs')
+
+      act(() => FakeEventSource.last.emit({ schemaVersion: 1, changed: ['REQ-001'] }))
+
+      expect(await screen.findByText('Renamed spec')).toBeInTheDocument()
+      expect(FakeEventSource.last.url).toBe('/api/graph/events')
+    })
+
+    it('[REQ-009/AC-4] keeps the last valid graph and shows the errors of a broken spec', async () => {
+      vi.stubGlobal('EventSource', FakeEventSource)
+      answer(200, graph)
+      render(<TraceView onBack={() => {}} />)
+      await screen.findByText('Read the specs')
+
+      act(() => FakeEventSource.last.emit({ schemaVersion: 1, errors: ['specs/x.md: broken'] }))
+
+      expect(await screen.findByText('specs/x.md: broken')).toBeInTheDocument()
+      expect(screen.getByText('Read the specs')).toBeInTheDocument()
+    })
+
+    it('[REQ-009/AC-1] stops listening when the screen closes', async () => {
+      vi.stubGlobal('EventSource', FakeEventSource)
+      answer(200, graph)
+      const view = render(<TraceView onBack={() => {}} />)
+      await screen.findByText('Read the specs')
+
+      view.unmount()
+
+      expect(FakeEventSource.last.closed).toBe(true)
+    })
   })
 
   it('[REQ-002/AC-2] the Japanese decorations are hidden from screen readers', async () => {
