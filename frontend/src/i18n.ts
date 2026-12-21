@@ -13,6 +13,8 @@ const pt = {
   'criteria covered': 'critérios cobertos',
   'with drift': 'com drift',
   broken: 'quebrados',
+  proven: 'provados',
+  drift: 'drift',
   Graph: 'Grafo',
   'Spec-driven traceability': 'Rastreabilidade guiada por specs',
   'scanning repository…': 'lendo o repositório…',

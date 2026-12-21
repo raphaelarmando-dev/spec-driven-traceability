@@ -117,6 +117,24 @@ function Stats({ summary }: { summary: Summary | 'offline' | undefined }) {
         <dt>{t('files')}</dt>
         <dd>{summary.files}</dd>
       </div>
+      {summary.hasProof && (
+        <div>
+          <dt>{t('proven')}</dt>
+          <dd>
+            {summary.proven}/{summary.criteria}
+          </dd>
+        </div>
+      )}
+      {summary.hasProof && summary.broken > 0 && (
+        <div className="hud__alert">
+          <dt>{t('broken')}</dt>
+          <dd>{summary.broken}</dd>
+        </div>
+      )}
+      <div className={summary.drifted > 0 ? 'hud__alert' : undefined}>
+        <dt>{t('drift')}</dt>
+        <dd>{summary.drifted}</dd>
+      </div>
       <div className="hud__coverage">
         <dt>{t('coverage')}</dt>
         <dd>
