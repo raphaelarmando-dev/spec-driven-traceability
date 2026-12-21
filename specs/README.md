@@ -202,3 +202,7 @@ For agent orchestrators (REQ-010). Read-only; every answer has `schemaVersion` (
 - `GET /api/tasks/{id}/context`: `task`, `requirements`, `criteria` (each with `text`, `covered`, optional `proof` and its `tests`), `dependencies` (each with `done`) and `files`.
 - `GET /api/tasks/{id}/verification`: `criteria` (each with `hasTest`, `tests` and optional `proof`), `deliverable` and `missing`, the list of what still blocks the task from being `done` (dependencies not done, criteria without a test, criteria with a failing test).
 - An unknown task answers `404`; specs with errors answer `422` with `errors`, like the graph.
+
+## Live events
+
+`GET /api/graph/events` is a Server-Sent Events stream (REQ-009). Each `graph` event is JSON with `schemaVersion` and either `added`, `removed` and `changed` (node IDs) or, when the specs cannot be built into a graph, `errors`. The server waits until the files stop changing before it builds the graph, so a burst of changes gives one event.
