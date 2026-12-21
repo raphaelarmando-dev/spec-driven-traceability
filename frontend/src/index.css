@@ -672,3 +672,10 @@ body {
   display: flex;
   justify-content: flex-end;
 }
+
+/* Linha de aviso na home: drift e critérios quebrados */
+.hud__alert dt,
+.hud__alert dd {
+  color: var(--term-warn);
+  font-weight: 700;
+}

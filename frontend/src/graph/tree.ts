@@ -13,8 +13,11 @@ export interface Summary {
   files: number
   criteria: number
   covered: number
+  // Tarefas com drift, critérios provados e quebrados; proof só existe quando há relatórios de teste
   drifted: number
+  proven: number
   broken: number
+  hasProof: boolean
 }
 
 // Monta a árvore a partir do JSON da API. A ordem segue a do JSON, que já vem ordenado.
@@ -48,7 +51,9 @@ export function summarize(graph: TraceGraph): Summary {
     files: count('file'),
     criteria: count('criterion'),
     covered: graph.nodes.filter((node) => node.type === 'criterion' && node.covered).length,
-    drifted: graph.nodes.filter((node) => node.drift).length,
+    drifted: graph.nodes.filter((node) => node.type === 'task' && node.drift).length,
+    proven: graph.nodes.filter((node) => node.proof === 'proven').length,
     broken: graph.nodes.filter((node) => node.proof === 'broken').length,
+    hasProof: graph.nodes.some((node) => node.proof !== undefined),
   }
 }
