@@ -28,6 +28,8 @@ const pt = {
   '[promise without proof]': '[promessa sem prova]',
   '[unproven]': '[sem prova]',
   '[drift]': '[drift]',
+  'the specs have errors, showing the last valid graph':
+    'as specs têm erros; mostrando o último grafo válido',
   'Item details': 'Detalhes do item',
   '── details ──': '── detalhes ──',
   'Close details': 'Fechar detalhes',
